@@ -24,6 +24,10 @@ Set your local repository scan folders in Workflow’s Configuration, one absolu
 line. Configure the default clone folder and application there too. Open `dist/GitHub.alfredworkflow`
 after building to install it; `bun run link` installs a development symlink.
 
+For use across computers, install the packaged workflow as a normal copy in Alfred’s configured
+preferences sync folder. Development symlinks depend on the project path on one Mac. Install Node.js
+or Bun and GitHub CLI, then sign in with `gh auth login` on each Mac.
+
 ## Usage
 
 Search the combined command menu via the `github` keyword. Open your pull requests via the `myprs`
@@ -154,3 +158,7 @@ Back is always available directly in the footer as **Back Hyper+B** (configurabl
 REST API cache seconds is configurable (default 30). Refresh bypasses this cache. GraphQL requests are live, and mutations are never cached. No background refresh service runs while closed.
 
 Shared UI: windows use the 780-point reference width with active-display clamping. Back defaults to Hyper+B (Control + Option + Shift + Command + B); Configuration includes the Hyper toggle, four modifier checkboxes, Back key and custom shortcut. Footer labels use Hyper+B. Existing explicit custom Back shortcuts remain active until Hyper configuration is explicitly saved.
+
+## Changes in 0.1.4
+
+Repository rows without a description now center the repository name vertically with the icon and right-side metadata. Rows with descriptions keep their two-line layout; selected rows use the same theme text color in both layouts.

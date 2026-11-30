@@ -11,7 +11,7 @@ source, documentation, assets and package configuration under `workflows/`.
 | [Calendar](workflows/z-cald) | Browse months, join upcoming meetings and create events in macOS Calendar | [0.1.4](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-cald%2Fv0.1.4) |
 | [Brew](workflows/z-brew) | Search packages, review upgrades, adopt apps and manage services and taps | [0.1.4](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-brew%2Fv0.1.4) |
 | [Speed Test](workflows/z-speedtest) | Live Ookla speed meters, connection details and image export | [0.1.4](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-speedtest%2Fv0.1.4) |
-| [GitHub & Git](workflows/z-github) | GitHub activity, full-history My PRs and local repositories | [0.1.3](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-github%2Fv0.1.3) |
+| [GitHub & Git](workflows/z-github) | GitHub activity, full-history My PRs and local repositories | [0.1.4](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-github%2Fv0.1.4) |
 | [Kill Process](workflows/z-kill-process) | Monitor CPU/RAM, terminate processes and restart apps | [0.2.0](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-kill-process%2Fv0.2.0) |
 | [Adhan Time](workflows/z-adhan-time) | City-local prayer calendar and next-prayer countdown | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-adhan-time%2Fv0.1.1) |
 | [Currency Exchange](workflows/z-currency) | Arithmetic, cross-rates, pinned targets and provider-based history | [0.3.0](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-currency%2Fv0.3.0) |
