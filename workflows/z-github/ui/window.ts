@@ -24,6 +24,9 @@ export const rowData = (r: Row): Json => ({
   uid: r.id,
   match: `${r.title} ${r.subtitle}`,
   "rowTitle.text": r.title,
+  "rowSingleTitle.text": r.title,
+  "rowSingleTitle.hidden": !!r.subtitle.trim(),
+  "rowMultilineText.hidden": !r.subtitle.trim(),
   "rowSubtitle.text": r.subtitle,
   "rowAccessory.text": r.accessory,
   "rowIcon.image": {
@@ -176,12 +179,14 @@ export const listComponents = (s: Session, repos: { text: string; value: string 
             init: {
               "row.background": null,
               "rowTitle.colour": "labelColor",
+              "rowSingleTitle.colour": "labelColor",
               "rowSubtitle.colour": "secondaryLabelColor",
               "rowAccessory.colour": "secondaryLabelColor",
             },
             selected: {
               "row.background": "alfredSelectedResultBackgroundColor",
               "rowTitle.colour": "alfredSelectedResultTextColor",
+              "rowSingleTitle.colour": "alfredSelectedResultTextColor",
               "rowSubtitle.colour": "alfredSelectedResultTextColor",
               "rowAccessory.colour": "alfredSelectedResultTextColor",
             },
@@ -201,14 +206,26 @@ export const listComponents = (s: Session, repos: { text: string; value: string 
                 },
                 {
                   type: "view",
-                  layout: "border",
+                  layout: "stack",
                   constraints: { region: "centre", position: "centre", stretch: "horizontal" },
                   components: [
-                    label("rowTitle", "", {
+                    label("rowSingleTitle", "", {
                       font: { size: 14, weight: "medium" },
-                      constraints: { region: "top" },
+                      constraints: { position: "left", stretch: "horizontal" },
                     }),
-                    label("rowSubtitle", "", { font: { size: 11.5 }, constraints: { region: "bottom" } }),
+                    {
+                      id: "rowMultilineText",
+                      type: "view",
+                      layout: "border",
+                      constraints: { position: "centre", stretch: "horizontal" },
+                      components: [
+                        label("rowTitle", "", {
+                          font: { size: 14, weight: "medium" },
+                          constraints: { region: "top" },
+                        }),
+                        label("rowSubtitle", "", { font: { size: 11.5 }, constraints: { region: "bottom" } }),
+                      ],
+                    },
                   ],
                 },
                 label("rowAccessory", "", {
