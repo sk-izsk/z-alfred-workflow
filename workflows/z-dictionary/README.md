@@ -10,7 +10,7 @@ macOS, Alfred 6 with Powerpack, and Node.js or Bun. Enable/download your preferr
 
 ## Usage
 
-Open via the **`dict`** keyword: `dict bright`. Invoke `dict` without text to use a word from the clipboard, or open Dictionary in **Swiss**. Clipboard reading on empty invocation can be disabled in Workflow Configuration. Edit the search field and press Return or pause typing to look up another word. Long text, URLs and inputs exceeding 100 characters are rejected before lookup.
+Open via the **`dict`** keyword: `dict bright`. Invoke `dict` without text to use a word from the clipboard, or open Dictionary in **Swiss**. Clipboard reading on empty invocation can be disabled in Workflow Configuration. Edit the search field and press Return or pause typing to look up another word. Long text, URLs and inputs exceeding 100 characters are rejected before lookup. If no entry is found, up to five local spelling guesses appear as compact buttons on the right of the search row. Click one to replace the query and look it up; nothing is autocorrected. Valid words keep their normal results. Spelling guesses use macOS locally and make no network request.
 
 - **Meaning & usage** shows up to three short, verbatim meaning excerpts from Apple Dictionary, each with a matching example when supplied. If Apple has no entry, Free Dictionary API supplies English definitions and any provided usage examples.
 - **Synonyms**, **Antonyms** and **Similar words** show distinct relationships. Apple’s public lookup API returns plain text rather than structured thesaurus fields. Opening a missing thesaurus section requests Datamuse when Word suggestions is enabled. A native meaning lookup alone makes no network request.

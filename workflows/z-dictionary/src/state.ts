@@ -16,6 +16,7 @@ export type State = {
   notice: string;
   loading: boolean;
   examplesLoading?: boolean;
+  spelling?: string[];
 };
 const file = (id: string): string => {
   if (!/^[a-f0-9-]{36}$/.test(id)) throw new Error("Reopen Dictionary.");
@@ -50,6 +51,7 @@ export const begin = (s: State, query: string, startedAt = performance.timeOrigi
   s.requestedAt = startedAt;
   s.entry = undefined;
   s.examplesLoading = false;
+  s.spelling = [];
   s.loading = !!query;
   s.notice = query ? "Looking up definitions…" : "Enter a word or use Look Up Clipboard in Actions.";
   save(s);

@@ -25,6 +25,14 @@ export const visibleSections = (s: State) => sections.filter((v) => v.id !== "te
 export const components = (query = ""): Json[] => {
   const parts = ui.components(query);
   parts[0]!.components[0].events[1].action = run("query", ["{value:self.text}"]);
+  parts[0]!.components.push({
+    id: "spellingRow",
+    type: "view",
+    layout: "inline",
+    spacing: 5,
+    constraints: { region: "right" },
+    components: [],
+  });
   const body = parts[1]!;
   body.components[0].constraints.size.width = 220;
   body.components[0].cell.height = 54;
@@ -173,6 +181,24 @@ export const render = (s: State): Json => ({
             "rowIcon.image.src": v.icon,
           })),
         },
+      },
+      spellingRow: {
+        components:
+          s.spelling?.length && !s.entry && !s.loading
+            ? [
+                { type: "label", text: "Try:", font: { size: 11 }, colour: "secondaryLabelColor" },
+                ...s.spelling.slice(0, 4).map((word) => ({
+                  type: "button",
+                  text: word,
+                  tooltip: "Look up " + word,
+                  font: { size: 12 },
+                  constraints: {
+                    size: { width: Math.min(94, Math.max(48, word.length * 7 + 16)), height: 26 },
+                  },
+                  events: [{ triggers: "actioned", action: run("correct", [s.ticket, word]) }],
+                })),
+              ]
+            : [],
       },
       definition: { text: sectionText(s) },
       statusLabel: {

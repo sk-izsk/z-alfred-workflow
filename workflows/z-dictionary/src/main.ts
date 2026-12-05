@@ -2,6 +2,7 @@ import { profileCommand, profileAction } from "../../../shared/ui-profile.ts";
 import { execFileSync } from "node:child_process";
 import { exec } from "../../../shared/proc.ts";
 import { freshSelection } from "../../../shared/dashboard.ts";
+import { spellingSuggestions } from "./spelling.ts";
 import { grammar } from "./grammar.ts";
 import { fetchExamples } from "./examples.ts";
 import { normalize, suggestions, words, type Entry } from "./api.ts";
@@ -102,6 +103,11 @@ const main = async (): Promise<Action | void> => {
   const s = read(id);
   if (command === "back") return { finish: { variables: { dict_out: "back", swiss_return: s.returnTo } } };
   if (command === "populate") return render(s);
+  if (command === "correct") {
+    if (s.entry || s.loading || !current(s, value) || !s.spelling?.includes(fresh)) return {};
+    s.section = "meaning";
+    return start(s, fresh, false, true);
+  }
   if (command === "query") return start(s, value);
   if (command === "clipboard") return start(s, await clipboard(), false, true);
   if (command === "clear") return start(s, "", false, true);
@@ -116,6 +122,18 @@ const main = async (): Promise<Action | void> => {
       entry.notice = message(e);
     }
     if (!current(s, value)) return {};
+    if (!entry.senses.length) {
+      const guesses = await spellingSuggestions(s.query);
+      if (!current(s, value)) return {};
+      const missing = read(id);
+      missing.entry = undefined;
+      missing.loading = false;
+      missing.examplesLoading = false;
+      missing.spelling = guesses;
+      missing.notice = entry.notice || "No dictionary entry found.";
+      save(missing);
+      return render(missing);
+    }
     const latest = read(id);
     latest.entry = entry;
     if (latest.section === "tenses" && !grammar(entry)) latest.section = "meaning";
