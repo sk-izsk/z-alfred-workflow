@@ -7,6 +7,7 @@ export type Sense = { part: string; definition: string; example: string };
 export type Entry = {
   word: string;
   nativeText?: string;
+  moreExamples?: import("./examples.ts").ExampleResult;
   suggestionsLoaded?: boolean;
   phonetic: string;
   senses: Sense[];

@@ -162,7 +162,7 @@
 		</dict>
 	</array>
 	<key>readme</key>
-	<string>Look up a word with dict or clipboard input. Apple Dictionary is tried first, locally. Free Dictionary API provides English fallback definitions when Apple has no entry. Datamuse provides missing thesaurus sections when requested. Online fallbacks send the queried word to these services. Disable them in Configuration for local-only use. Back (Hyper+B) returns to Swiss. Built with help from AI tools.</string>
+	<string>Look up a word with dict or clipboard input. Apple Dictionary is tried first, locally. Free Dictionary API provides English fallback definitions when Apple has no entry. Datamuse provides missing thesaurus sections when requested. Examples/Tenses can request additional sentences and inflections from Tatoeba when enabled. Verb forms use local grammar rules. Online fallbacks send the queried word to these services. Disable them in Configuration for local-only use. Back (Hyper+B) returns to Swiss. Built with help from AI tools.</string>
 	<key>uidata</key>
 	<dict>
 		<key>KEYWORD</key>
@@ -386,6 +386,21 @@
 			<key>config</key>
 			<dict>
 				<key>default</key>
+				<true/>
+				<key>text</key>
+				<string>Fetch additional Tatoeba sentences when Examples or Tenses is opened</string>
+			</dict>
+			<key>label</key>
+			<string>Additional usage examples</string>
+			<key>type</key>
+			<string>checkbox</string>
+			<key>variable</key>
+			<string>extra_examples</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
 				<string>⌘K</string>
 				<key>placeholder</key>
 				<string>⌘K</string>
@@ -448,7 +463,7 @@
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>0.1.0</string>
+	<string>0.2.0</string>
 	<key>webaddress</key>
 	<string>https://github.com/sk-izsk/z-alfred-workflow/tree/dev/workflows/z-dictionary</string>
 </dict>

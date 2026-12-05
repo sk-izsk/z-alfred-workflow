@@ -103,6 +103,12 @@ export const infoPlist = {
         text: "Use Datamuse when thesaurus results are unavailable locally",
       },
     },
+    {
+      type: "checkbox",
+      variable: "extra_examples",
+      label: "Additional usage examples",
+      config: { default: true, text: "Fetch additional Tatoeba sentences when Examples or Tenses is opened" },
+    },
     text("actions_shortcut", "Actions shortcut", "⌘K", "Open actions."),
     text("node_path", "Node.js executable", "", "Optional absolute executable path."),
     {
@@ -120,5 +126,5 @@ export const infoPlist = {
   ],
   variablesdontexport: [],
   readme:
-    "Look up a word with dict or clipboard input. Apple Dictionary is tried first, locally. Free Dictionary API provides English fallback definitions when Apple has no entry. Datamuse provides missing thesaurus sections when requested. Online fallbacks send the queried word to these services. Disable them in Configuration for local-only use. Back (Hyper+B) returns to Swiss. Built with help from AI tools.",
+    "Look up a word with dict or clipboard input. Apple Dictionary is tried first, locally. Free Dictionary API provides English fallback definitions when Apple has no entry. Datamuse provides missing thesaurus sections when requested. Examples/Tenses can request additional sentences and inflections from Tatoeba when enabled. Verb forms use local grammar rules. Online fallbacks send the queried word to these services. Disable them in Configuration for local-only use. Back (Hyper+B) returns to Swiss. Built with help from AI tools.",
 };

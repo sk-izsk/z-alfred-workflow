@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { cacheDir, readJson, writeJson } from "./env.ts";
 import type { Entry } from "./api.ts";
-export type Section = "meaning" | "synonyms" | "antonyms" | "related" | "examples";
+export type Section = "meaning" | "synonyms" | "antonyms" | "related" | "examples" | "tenses";
 export type State = {
   id: string;
   query: string;
@@ -15,6 +15,7 @@ export type State = {
   entry?: Entry;
   notice: string;
   loading: boolean;
+  examplesLoading?: boolean;
 };
 const file = (id: string): string => {
   if (!/^[a-f0-9-]{36}$/.test(id)) throw new Error("Reopen Dictionary.");
@@ -48,6 +49,7 @@ export const begin = (s: State, query: string, startedAt = performance.timeOrigi
   s.ticket = randomUUID();
   s.requestedAt = startedAt;
   s.entry = undefined;
+  s.examplesLoading = false;
   s.loading = !!query;
   s.notice = query ? "Looking up definitions…" : "Enter a word or use Look Up Clipboard in Actions.";
   save(s);

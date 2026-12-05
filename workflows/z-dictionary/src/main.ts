@@ -2,6 +2,8 @@ import { profileCommand, profileAction } from "../../../shared/ui-profile.ts";
 import { execFileSync } from "node:child_process";
 import { exec } from "../../../shared/proc.ts";
 import { freshSelection } from "../../../shared/dashboard.ts";
+import { grammar } from "./grammar.ts";
+import { fetchExamples } from "./examples.ts";
 import { normalize, suggestions, words, type Entry } from "./api.ts";
 import { lookupWord } from "./lookup.ts";
 import { bool, str } from "./env.ts";
@@ -116,6 +118,14 @@ const main = async (): Promise<Action | void> => {
     if (!current(s, value)) return {};
     const latest = read(id);
     latest.entry = entry;
+    if (latest.section === "tenses" && !grammar(entry)) latest.section = "meaning";
+    if (["examples", "tenses"].includes(latest.section) && bool("extra_examples", true)) {
+      latest.loading = false;
+      latest.examplesLoading = true;
+      latest.notice = "Finding more usage examples…";
+      save(latest);
+      return { ...render(latest), ...pulse("examples", latest, fresh === "1") };
+    }
     latest.loading =
       bool("related_words", true) &&
       (!entry.nativeText || ["synonyms", "antonyms", "related"].includes(latest.section));
@@ -125,6 +135,18 @@ const main = async (): Promise<Action | void> => {
       ...render(latest),
       ...(latest.loading ? pulse("related", latest, fresh === "1") : {}),
     };
+  }
+  if (command === "examples") {
+    if (!current(s, value) || !s.entry || !bool("extra_examples", true)) return {};
+    const result = await fetchExamples(s.entry, fresh === "1");
+    if (!current(s, value)) return {};
+    const latest = read(id);
+    if (!latest.entry) return {};
+    latest.entry.moreExamples = result;
+    latest.examplesLoading = false;
+    latest.notice = result.notice;
+    save(latest);
+    return render(latest);
   }
   if (command === "related") {
     if (!current(s, value)) return {};
@@ -145,8 +167,20 @@ const main = async (): Promise<Action | void> => {
   if (command === "select") {
     if (!freshSelection(s) || performance.timeOrigin < s.requestedAt) return {};
     const section = sections.find((v) => v.id === value);
-    if (!section || s.section === section.id) return {};
+    if (!section || s.section === section.id || (section.id === "tenses" && !grammar(s.entry))) return {};
     s.section = section.id;
+    const needsExamples =
+      s.entry &&
+      !s.entry.moreExamples &&
+      !s.examplesLoading &&
+      bool("extra_examples", true) &&
+      ["examples", "tenses"].includes(section.id);
+    if (needsExamples) {
+      s.examplesLoading = true;
+      s.notice = "Finding more usage examples…";
+      save(s);
+      return { ...render(s), ...pulse("examples", s) };
+    }
     const needsSuggestions =
       s.entry?.nativeText &&
       !s.entry.suggestionsLoaded &&
