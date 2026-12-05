@@ -60,3 +60,8 @@ test("missing tool is not launched and Back is outside Actions", () => {
   const names = invoke("menu", s.id, "weather").popupmenu.menu.map((m: { text: string }) => m.text);
   expect(names.some((text: string) => text.startsWith("Back"))).toBe(false);
 });
+
+test("Dictionary is registered and System Monitor belongs to Dev", () => {
+  expect(tools.find((t) => t.id === "dictionary")?.keyword).toBe("dict");
+  expect(tools.some((t) => t.id === "system-monitor")).toBe(false);
+});

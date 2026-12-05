@@ -105,5 +105,5 @@ export const infoPlist = {
   ],
   variablesdontexport: [],
   readme:
-    "Live system, CPU, memory, disk, power and network information. Use Command-K for actions. Back (Hyper+B) returns one level or to Swiss. Built with help from AI tools. See README for sources and limitations.",
+    "Live system, CPU, memory, disk, power and network information. Use Command-K for actions. Back (Hyper+B) returns one level or to Dev. Built with help from AI tools. See README for sources and limitations.",
 };

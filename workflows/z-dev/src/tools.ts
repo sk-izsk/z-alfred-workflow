@@ -13,6 +13,16 @@ export type Tool = {
 };
 export const tools: Tool[] = [
   {
+    id: "system-monitor",
+    name: "System Monitor",
+    description: "Live CPU, memory, disks, power and network details",
+    bundle: "com.izsk.system-monitor",
+    trigger: "open",
+    minimum: "0.2.0",
+    keyword: "sysmon",
+  },
+
+  {
     id: "dev-servers",
     name: "Dev Servers",
     description: "Local development servers, project grouping and stop/restart",

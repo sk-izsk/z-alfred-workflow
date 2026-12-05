@@ -1,6 +1,6 @@
 # Dev launcher for Alfred 6
 
-Type `dev` to search and open independently installed Dev Servers, Bluetooth, Wi-Fi, Dev Cache Cleaner, Dev Utils and LeetCode. These tools are separate from Swiss. No Password Generator is included; use Bitwarden’s existing generator.
+Type `dev` to search and open independently installed Dev Servers, Bluetooth, Wi-Fi, Dev Cache Cleaner, Dev Utils, LeetCode and System Monitor. System Monitor requires version 0.2.0+ for Dev return navigation. These tools are separate from Swiss. No Password Generator is included; use Bitwarden’s existing generator.
 
 Each tool retains a standalone keyword. Back from a tool returns to this launcher with its previous search/selection. Back at the launcher returns to Alfred search. Missing/outdated tools are marked and never launched. Command-K offers Open Tool, Copy Default Shortcut, Refresh Installed Tools and Download Workflows.
 
