@@ -194,9 +194,10 @@ test("empty and provider-derived text are safe, and native output has no remote 
   s.query = "bright";
   expect(sectionText(s)).toContain("\\!\\[x\\]");
   s.section = "examples";
-  expect(sectionText(s)).toContain("bright lamp");
+  expect(sectionText(s)).not.toContain("bright lamp");
+  expect(sectionText(s)).toContain("No additional usage examples");
   s.entry.senses = [];
-  expect(sectionText(s)).toContain("No usage examples");
+  expect(sectionText(s)).toContain("No additional usage examples");
   const serialized = JSON.stringify(components());
   expect(serialized).toContain("markdownarea");
   expect(serialized).not.toContain("webkitview");
@@ -227,11 +228,12 @@ test("live tab handlers change the right pane for every section", () => {
   begin(s, "bright", 1);
   s.entry = entry();
   s.entry.related = ["sunlight"];
+  s.entry.moreExamples = { sentences: [], at: Date.now(), notice: "" };
   s.entry.suggestionsLoaded = true;
   s.loading = false;
   save(s);
   for (const [section, expected] of [
-    ["examples", "bright lamp"],
+    ["examples", "No additional usage examples"],
     ["synonyms", "radiant"],
     ["antonyms", "dim"],
     ["related", "sunlight"],

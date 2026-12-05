@@ -1,6 +1,6 @@
 {
   "name": "alfred-dictionary",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "English definitions, usage examples, synonyms, antonyms and related words",
   "author": "izsk",
@@ -23,5 +23,8 @@
     "oxfmt": "^0.80.0",
     "oxlint": "^1.95.0",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "compromise": "14.21.0"
   }
 }

@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
-import { emojis, search, variants, favorite, preferences, record } from "../src/emoji.ts";
+import { emojis, search, variants, favorite, preferences, record, setTone, setLayout } from "../src/emoji.ts";
 import { create, read, save } from "../src/state.ts";
 const root = mkdtempSync(join(tmpdir(), "emoji-test-")),
   before = { ...process.env };
@@ -71,8 +71,76 @@ test("layout change preserves current search, category and selection", () => {
   );
   expect(read(s.id)).toEqual(s);
   expect(preferences().layout).toBe("grid");
-  expect(JSON.stringify(action)).toContain('"cols":6');
-  expect(JSON.stringify(action)).toContain('"selected":"People & Body"');
+  expect(JSON.stringify(action)).toContain('"cols":12');
+  expect(JSON.stringify(action)).toContain('"text":"People"');
   record(s.selected);
   expect(preferences().layout).toBe("grid");
+});
+
+test("reference grid has category tabs, six tone choices, no captions and selection footer", async () => {
+  const { components, categories, tones } = await import("../ui/window.ts");
+  const [header, body, footer] = components("", "grid");
+  expect(categories.map(([name]) => name)).toEqual([
+    "All",
+    "Smileys",
+    "People",
+    "Animals",
+    "Food",
+    "Travel",
+    "Activities",
+    "Objects",
+    "Symbols",
+    "Flags",
+  ]);
+  expect(tones).toHaveLength(6);
+  expect(body!.components[0].cols).toBe(12);
+  expect(JSON.stringify(body)).not.toContain("rowTitle");
+  expect(JSON.stringify(body)).not.toContain("rowDescription");
+  expect(JSON.stringify(header)).toContain("magnifyingglass");
+  expect(JSON.stringify(header)).not.toContain('"type":"picker"');
+  expect(JSON.stringify(footer)).toContain("selectionGlyph");
+  expect(JSON.stringify(footer)).toContain("Back  {var:back_label}");
+});
+test("tone selection changes families while favorites/recents retain exact picks", () => {
+  const thumb = emojis.find((e) => e.emoji === "👍")!;
+  const priorPreferences = preferences();
+  setTone(3);
+  expect(search("thumbs up", "People & Body").map((e) => e.emoji)).toContain("👍🏽");
+  expect(search("thumbs up", "People & Body").map((e) => e.emoji)).not.toContain("👍");
+  record(thumb.id);
+  expect(search("", "Recent")[0]?.emoji).toBe("👍");
+  expect(variants(thumb).length).toBeGreaterThan(5);
+  expect(() => setTone(9)).toThrow();
+  setTone(0);
+  expect(search("thumbs up", "People & Body").map((e) => e.emoji)).toContain("👍");
+  expect(preferences().favorites).toEqual(priorPreferences.favorites);
+});
+test("selection updates footer name, category buttons filter, and list remains available", () => {
+  const s = create("", ""),
+    first = emojis[0]!,
+    second = emojis[1]!;
+  setLayout("grid");
+  const invoke = (cmd: string, ...args: string[]) =>
+    JSON.parse(
+      execFileSync(process.execPath, [join(import.meta.dir, "../src/main.ts"), cmd, s.id, ...args], {
+        encoding: "utf8",
+        env: process.env,
+      }),
+    );
+  const populated = invoke("populate");
+  expect(populated.update.ids.statusLabel.text).toBe(first.name);
+  const chosen = invoke("select", second.id);
+  expect(chosen.update.ids.statusLabel.text).toBe(second.name);
+  expect(chosen.update.ids.selectionGlyph.text).toBe(second.emoji);
+  const animals = invoke("category", "Animals & Nature");
+  expect(
+    animals.update.ids.items.data.src.every(
+      (row: { uid: string }) => emojis.find((e) => e.id === row.uid)?.group === "Animals & Nature",
+    ),
+  ).toBe(true);
+  expect(animals.update.ids.tab3.bordered).toBe(true);
+  expect(animals.update.ids.tab0.bordered).toBe(false);
+  expect(JSON.stringify(invoke("view-menu"))).toContain("List view");
+  expect(JSON.stringify(invoke("layout", "list"))).toContain("rowTitle");
+  expect(invoke("tone", "99")).toEqual({});
 });

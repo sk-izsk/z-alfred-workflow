@@ -20,7 +20,7 @@ export const find = (id: string): Emoji => {
   if (!value) throw new Error("Select an emoji.");
   return value;
 };
-export type Preferences = { favorites: string[]; recent: string[]; layout: "list" | "grid" };
+export type Preferences = { favorites: string[]; recent: string[]; layout: "list" | "grid"; tone: number };
 const knownEmoji = (values: unknown) =>
   Array.isArray(values) ? values.filter((v) => typeof v === "string" && emojis.some((e) => e.id === v)) : [];
 export const preferences = (): Preferences => {
@@ -28,7 +28,8 @@ export const preferences = (): Preferences => {
   return {
     favorites: knownEmoji(raw.favorites),
     recent: knownEmoji(raw.recent).slice(0, 80),
-    layout: raw.layout === "grid" ? "grid" : "list",
+    layout: raw.layout === "list" ? "list" : "grid",
+    tone: Number.isInteger(raw.tone) && Number(raw.tone) >= 0 && Number(raw.tone) <= 5 ? Number(raw.tone) : 0,
   };
 };
 export const record = (id: string): void => {
@@ -54,6 +55,31 @@ export const search = (query: string, category: string, parent = ""): Emoji[] =>
       : category === "Favorites"
         ? p.favorites.map(find)
         : emojis.filter((e) => category === "All" || e.group === category);
+  if (
+    !parent &&
+    category !== "Favorites" &&
+    category !== "Recent" &&
+    !/skin tone/i.test(query) &&
+    !/[\u{1F3FB}-\u{1F3FF}]/u.test(query)
+  ) {
+    const families = new Map<string, Emoji[]>();
+    for (const entry of pool) {
+      const key = base(entry.emoji);
+      const family = families.get(key) || [];
+      family.push(entry);
+      families.set(key, family);
+    }
+    const tone = p.tone ? String.fromCodePoint(0x1f3fa + p.tone) : "";
+    pool = [...families.values()].map(
+      (family) =>
+        family.find((entry) => {
+          const modifiers = entry.emoji.match(/[\u{1F3FB}-\u{1F3FF}]/gu) || [];
+          return tone ? modifiers.length > 0 && modifiers.every((m) => m === tone) : modifiers.length === 0;
+        }) ||
+        family.find((entry) => !/[\u{1F3FB}-\u{1F3FF}]/u.test(entry.emoji)) ||
+        family[0]!,
+    );
+  }
   return pool
     .filter(
       (e) =>
@@ -68,5 +94,12 @@ export const search = (query: string, category: string, parent = ""): Emoji[] =>
 export const setLayout = (layout: "list" | "grid"): void => {
   const p = preferences();
   p.layout = layout;
+  writeJson(join(dataDir(), "preferences.json"), p);
+};
+
+export const setTone = (tone: number): void => {
+  if (!Number.isInteger(tone) || tone < 0 || tone > 5) throw Error("Choose a valid skin tone.");
+  const p = preferences();
+  p.tone = tone;
   writeJson(join(dataDir(), "preferences.json"), p);
 };
