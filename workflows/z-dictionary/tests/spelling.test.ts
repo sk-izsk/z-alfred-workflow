@@ -59,7 +59,7 @@ test("local spelling guesses are validated, deduplicated and capped", async () =
   ).toEqual([]);
   expect(calls).toBe(0);
 });
-test("suggestions use the existing search row without replacing the query or footer", () => {
+test("suggestions use a separate row below the search field without replacing the query or footer", () => {
   const s = create();
   begin(s, "brigt", 1);
   s.loading = false;
@@ -68,12 +68,18 @@ test("suggestions use the existing search row without replacing the query or foo
   const ui = components("brigt");
   expect(ui[0]!.components.some((v: { id?: string }) => v.id === "spellingRow")).toBe(true);
   const result = render(s).update.ids;
+  expect(ui[0]!.components[0].constraints.region).toBe("top");
+  expect(ui[0]!.components[1].constraints.region).toBe("bottom");
+  expect(result.spellingRow.components[0].constraints.region).toBe("left");
   expect(result.query).toBeUndefined();
-  expect(result.spellingRow.components.slice(1).map((v: { text: string }) => v.text)).toEqual([
+  expect(result.spellingRow.components[0].components.slice(1).map((v: { text: string }) => v.text)).toEqual([
     "bright",
     "brig",
   ]);
-  expect(result.spellingRow.components[1].events[0].action.args.slice(-2)).toEqual([s.ticket, "bright"]);
+  expect(result.spellingRow.components[0].components[1].events[0].action.args.slice(-2)).toEqual([
+    s.ticket,
+    "bright",
+  ]);
   s.loading = true;
   expect(render(s).update.ids.spellingRow.components).toEqual([]);
   begin(s, "new word", 2);

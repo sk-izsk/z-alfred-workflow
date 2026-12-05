@@ -25,12 +25,13 @@ export const visibleSections = (s: State) => sections.filter((v) => v.id !== "te
 export const components = (query = ""): Json[] => {
   const parts = ui.components(query);
   parts[0]!.components[0].events[1].action = run("query", ["{value:self.text}"]);
+  parts[0]!.components[0].constraints = { region: "top" };
+  parts[0]!.spacing = 8;
   parts[0]!.components.push({
     id: "spellingRow",
     type: "view",
-    layout: "inline",
-    spacing: 5,
-    constraints: { region: "right" },
+    layout: "border",
+    constraints: { region: "bottom" },
     components: [],
   });
   const body = parts[1]!;
@@ -186,17 +187,38 @@ export const render = (s: State): Json => ({
         components:
           s.spelling?.length && !s.entry && !s.loading
             ? [
-                { type: "label", text: "Try:", font: { size: 11 }, colour: "secondaryLabelColor" },
-                ...s.spelling.slice(0, 4).map((word) => ({
-                  type: "button",
-                  text: word,
-                  tooltip: "Look up " + word,
-                  font: { size: 12 },
-                  constraints: {
-                    size: { width: Math.min(94, Math.max(48, word.length * 7 + 16)), height: 26 },
-                  },
-                  events: [{ triggers: "actioned", action: run("correct", [s.ticket, word]) }],
-                })),
+                {
+                  type: "view",
+                  layout: "inline",
+                  spacing: 6,
+                  constraints: { region: "left" },
+                  components: [
+                    {
+                      type: "view",
+                      layout: "border",
+                      constraints: { size: { width: 28, height: 26 } },
+                      components: [
+                        {
+                          type: "label",
+                          text: "Try:",
+                          font: { size: 12 },
+                          colour: "secondaryLabelColor",
+                          constraints: { region: "centre", position: "centre", size: { height: 16 } },
+                        },
+                      ],
+                    },
+                    ...s.spelling.slice(0, 5).map((word) => ({
+                      type: "button",
+                      text: word,
+                      tooltip: "Look up " + word,
+                      font: { size: 12 },
+                      constraints: {
+                        size: { width: Math.min(94, Math.max(48, word.length * 7 + 16)), height: 26 },
+                      },
+                      events: [{ triggers: "actioned", action: run("correct", [s.ticket, word]) }],
+                    })),
+                  ],
+                },
               ]
             : [],
       },
