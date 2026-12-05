@@ -3,20 +3,24 @@
 Offline emoji search with **3,944 fully-qualified Unicode 17.0 sequences**, favourites, recents,
 skin tones, and a list or grid layout.
 
-![Native emoji search](assets/screenshots/search.png)
+![Native emoji grid with category tabs and skin tones](assets/grid.png)
 
 Requires macOS, Alfred 6 with Powerpack and Node.js 22+ or Bun.
 
 ## Search
 
 Type `emoji`, or open it from Swiss. Search names, categories, the emoji itself or descriptive
-shortcodes. The category picker has **Favorites**, **Recent** and the Unicode groups. Large result
-sets show the first 500 matches with a `500+` indicator; narrow the search or pick a category.
+shortcodes. Category tabs follow the reference: **All, Smileys, People, Animals, Food, Travel,
+Activities, Objects, Symbols, Flags**. The 🎉 menu provides **Favorites**, **Recent**, **Grid** and
+**List**. Large result sets show the first 500 matches; narrow the search or select a category.
 
-Choose **List** or **Grid** above the results; the layout is remembered and switching keeps the
-search, category and selection. Arrow keys move through the grid.
+The default **Grid** uses twelve columns of emoji without captions, a purple selection outline,
+six skin-tone swatches beside search, and the selected emoji/name in the footer. Select a swatch
+to browse the available tone in each family. Favorites and recents retain the exact emoji you
+saved; explicit Skin Tone / Variants still shows every variant. The 🎉 menu or Actions switches to
+**List**. Existing saved layout preferences are preserved; switching keeps search/category/selection.
+Arrow keys move through the grid and update the footer name.
 
-![Native emoji grid with adjacent category and layout selectors](assets/grid.png)
 
 ## Actions
 

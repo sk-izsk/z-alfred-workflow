@@ -34,7 +34,7 @@ source, documentation, assets and package configuration under `workflows/`.
 | [Dev Utils](workflows/z-dev-utils) | Local developer and text transformations with clipboard input | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-dev-utils%2Fv0.1.1) |
 | [LeetCode](workflows/z-leetcode) | Search and preview problems, daily challenge, random picks and profiles | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-leetcode%2Fv0.1.1) |
 | [GIF Search](workflows/z-gif-search) | GIF search, favorites and recents; list/grid layouts | [0.2.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-gif-search%2Fv0.2.1) |
-| [Emoji Picker](workflows/z-emoji) | Offline emoji search, favorites, recents and skin-tone variants | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-emoji%2Fv0.1.1) |
+| [Emoji Picker](workflows/z-emoji) | Offline emoji grid, category tabs, skin tones, favorites and recents | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-emoji%2Fv0.1.1) |
 | [Lunar Controls](workflows/z-lunar) | Display brightness, contrast, volume, inputs and Lunar presets | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-lunar%2Fv0.1.1) |
 | [Shortcuts](workflows/z-shortcuts) | Search, run and edit macOS Shortcuts with text, URLs or files as input | [0.1.0](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-shortcuts%2Fv0.1.0) |
 | [Sound](workflows/z-sound) | Choose the sound output or input device, with volume and alert sounds | [0.1.0](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-sound%2Fv0.1.0) |

@@ -5,13 +5,24 @@ import { execFileSync } from "node:child_process";
 import { profileAction } from "../../../shared/ui-profile.ts";
 import { str, bool } from "./env.ts";
 import { create, read, save, type State } from "./state.ts";
-import { search, find, groups, preferences, favorite, record, variants, setLayout } from "./emoji.ts";
-import { components } from "../ui/window.ts";
+import {
+  search,
+  find,
+  groups,
+  preferences,
+  favorite,
+  record,
+  variants,
+  setLayout,
+  setTone,
+} from "./emoji.ts";
+import { components, selectionFooter, controlUpdates } from "../ui/window.ts";
 import { launchInput, backVariables, performBack } from "./navigation.ts";
 import { merge, vars, update, finish, popup, menuItem, copy, open, errorStatus, type Action } from "./ui.ts";
 const render = (s: State): Action => {
-  const values = search(s.query, s.category, s.parent),
-    fav = preferences().favorites;
+  const prefs = preferences(),
+    values = search(s.query, s.category, s.parent),
+    fav = prefs.favorites;
   if (!values.some((e) => e.id === s.selected)) s.selected = values[0]?.id || "";
   save(s);
   return update(
@@ -21,14 +32,23 @@ const render = (s: State): Action => {
           src: values.map((e) => ({
             uid: e.id,
             "emojiGlyph.text": e.emoji,
-            "rowTitle.text": `${fav.includes(e.id) ? "★ " : ""}${e.name}`,
-            "rowDescription.text": `${e.shortcode} · ${e.group}`,
+            "emojiGlyph.tooltip": e.name,
+            ...(prefs.layout === "list"
+              ? {
+                  "rowTitle.text": `${fav.includes(e.id) ? "★ " : ""}${e.name}`,
+                  "rowDescription.text": `${e.shortcode} · ${e.group}`,
+                }
+              : { "emojiTile.tooltip": e.name, "emojiTile.accessibility": { label: e.name } }),
           })),
         },
         select: s.selected,
         placeholder: "No matching emoji",
       },
-      statusLabel: { text: `${values.length}${values.length === 500 ? "+" : ""} emoji · Unicode 17.0` },
+      ...selectionFooter(
+        values.find((e) => e.id === s.selected)?.emoji,
+        values.find((e) => e.id === s.selected)?.name,
+      ),
+      ...controlUpdates(s.category, prefs.tone),
       primary: { text: `${str("primary_action", "copy") === "paste" ? "Paste" : "Copy"}  ↩` },
     },
     true,
@@ -54,7 +74,10 @@ const main = async (): Promise<Action | void> => {
       s = create(origin.query, origin.returnTo);
     return merge(
       vars({ emoji_session: s.id }),
-      update({ root: { components: components(s.query, preferences().layout) } }, true),
+      update(
+        { root: { components: components(s.query, preferences().layout, s.category, preferences().tone) } },
+        true,
+      ),
       {
         pulse: { src: "../bin/emoji", args: ["populate", s.id], interval: 0, now: true },
       },
@@ -64,10 +87,35 @@ const main = async (): Promise<Action | void> => {
   if (cmd === "layout") {
     if (value !== "list" && value !== "grid") return {};
     setLayout(value);
-    return merge(update({ root: { components: components(s.query, value, s.category) } }, true), {
-      pulse: { src: "../bin/emoji", args: ["populate", s.id], interval: 0, now: true },
-    });
+    return merge(
+      update({ root: { components: components(s.query, value, s.category, preferences().tone) } }, true),
+      {
+        pulse: { src: "../bin/emoji", args: ["populate", s.id], interval: 0, now: true },
+      },
+    );
   }
+  if (cmd === "tone") {
+    const tone = Number(value);
+    if (!/^[0-5]$/.test(value)) return {};
+    setTone(tone);
+    if (s.selected) {
+      const prior = find(s.selected);
+      s.selected =
+        search(s.query, s.category, s.parent).find(
+          (e) =>
+            e.emoji.replace(/[\u{1F3FB}-\u{1F3FF}]/gu, "") ===
+            prior.emoji.replace(/[\u{1F3FB}-\u{1F3FF}]/gu, ""),
+        )?.id || "";
+    }
+    return render(s);
+  }
+  if (cmd === "view-menu")
+    return popup("viewMenu", [
+      menuItem("Grid view", ["layout", id, "grid"]),
+      menuItem("List view", ["layout", id, "list"]),
+      menuItem("Favorites", ["category", id, "Favorites"]),
+      menuItem("Recent", ["category", id, "Recent"]),
+    ]);
   if (cmd === "populate" || cmd === "refresh") return render(s);
   if (cmd === "query") {
     s.query = value;
@@ -76,9 +124,11 @@ const main = async (): Promise<Action | void> => {
   }
   if (cmd === "select") {
     if (!freshSelection(s)) return {};
+    if (!search(s.query, s.category, s.parent).some((e) => e.id === value)) return {};
     s.selected = value;
     save(s);
-    return {};
+    const entry = find(value);
+    return update(selectionFooter(entry.emoji, entry.name), true);
   }
   if (cmd === "category") {
     if (!["All", "Favorites", "Recent", ...groups].includes(value)) return {};
@@ -93,7 +143,7 @@ const main = async (): Promise<Action | void> => {
     if (prior) {
       Object.assign(s, prior);
       save(s);
-      return merge(update({ query: { text: s.query }, category: { selected: s.category } }, true), render(s));
+      return merge(update({ query: { text: s.query } }, true), render(s));
     }
     return finish({ emoji_out: "back", swiss_return: s.returnTo });
   }
@@ -134,6 +184,13 @@ const main = async (): Promise<Action | void> => {
   }
   if (cmd === "menu")
     return popup("actionsButton", [
+      menuItem(preferences().layout === "grid" ? "Switch to List View" : "Switch to Grid View", [
+        "layout",
+        id,
+        preferences().layout === "grid" ? "list" : "grid",
+      ]),
+      menuItem("Favorites", ["category", id, "Favorites"]),
+      menuItem("Recent", ["category", id, "Recent"]),
       menuItem("Copy Emoji", ["copy", id, selected]),
       menuItem("Paste Emoji", ["paste", id, selected]),
       menuItem(preferences().favorites.includes(selected) ? "Remove Favorite" : "Add Favorite", [
