@@ -8,7 +8,7 @@ const ui = dashboard({
   details: true,
   primary: "Activity Monitor  ↩",
 });
-export const toolWindow = ui.window;
+export const toolWindow = JSON.parse(JSON.stringify(ui.window).replaceAll("swiss_return", "dev_return"));
 export const components = (query = ""): Json[] => {
   const values = structuredClone(ui.components(query)),
     list = values[1]!.components[0];

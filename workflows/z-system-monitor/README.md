@@ -8,7 +8,7 @@ Requires macOS, Alfred 6 with Powerpack and Node.js 22+ or Bun.
 
 ## Open
 
-Type `sysmon`, or choose System Monitor in Swiss. Sections are listed on the left with usage badges;
+Type `sysmon`, or choose System Monitor in Dev. Sections are listed on the left with usage badges;
 the selected section's details are on the right.
 
 - **CPU and network** rates come from successive samples, so the first reading says *Measuring*.
@@ -21,7 +21,7 @@ the selected section's details are on the right.
 
 - **↩** opens Activity Monitor.
 - **⌘K**: Pause/Resume, Refresh, Copy Section, Open Activity Monitor and Configuration.
-- **Back** (Hyper+B) returns to Swiss with its search and selection, when opened there.
+- **Back** (Hyper+B) returns to Dev with its search and selection, when opened there.
 
 ## Notes
 

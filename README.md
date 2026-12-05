@@ -11,6 +11,7 @@ source, documentation, assets and package configuration under `workflows/`.
 | [Calendar](workflows/z-cald) | Browse months, join upcoming meetings and create events in macOS Calendar | [0.1.4](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-cald%2Fv0.1.4) |
 | [Brew](workflows/z-brew) | Search packages, review upgrades, adopt apps and manage services and taps | [0.1.4](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-brew%2Fv0.1.4) |
 | [Speed Test](workflows/z-speedtest) | Live Ookla speed meters, connection details and image export | [0.1.4](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-speedtest%2Fv0.1.4) |
+| [Dictionary](workflows/z-dictionary) | Apple Dictionary first; fallback meanings, examples and word alternatives; clipboard or `dict word` | Initial release pending |
 | [GitHub & Git](workflows/z-github) | GitHub activity, full-history My PRs and local repositories | [0.1.4](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-github%2Fv0.1.4) |
 | [Kill Process](workflows/z-kill-process) | Monitor CPU/RAM, terminate processes and restart apps | [0.2.0](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-kill-process%2Fv0.2.0) |
 | [Adhan Time](workflows/z-adhan-time) | City-local prayer calendar and next-prayer countdown | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-adhan-time%2Fv0.1.1) |
@@ -118,3 +119,5 @@ for its own disclosure and review the code before use.
 ## Shared UI and terminal behavior
 
 Workflows use the standard 780-point, screen-aware UI and configurable Hyper+B navigation described in [UI_CONVENTIONS.md](UI_CONVENTIONS.md). Terminal-opening tools offer Ghostty and other terminal choices in Workflow Configuration. See [completion verification](docs/FINAL_VERIFICATION.md) for the full scope, 333 tests and validation limits.
+
+Dictionary is available through Swiss; System Monitor is registered under Dev (with the same standalone `sysmon` keyword).

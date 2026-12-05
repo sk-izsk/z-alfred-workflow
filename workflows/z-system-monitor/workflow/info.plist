@@ -162,7 +162,7 @@
 		</dict>
 	</array>
 	<key>readme</key>
-	<string>Live system, CPU, memory, disk, power and network information. Use Command-K for actions. Back (Hyper+B) returns one level or to Swiss. Built with help from AI tools. See README for sources and limitations.</string>
+	<string>Live system, CPU, memory, disk, power and network information. Use Command-K for actions. Back (Hyper+B) returns one level or to Dev. Built with help from AI tools. See README for sources and limitations.</string>
 	<key>uidata</key>
 	<dict>
 		<key>KEYWORD</key>
@@ -422,7 +422,7 @@
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>0.1.2</string>
+	<string>0.2.0</string>
 	<key>webaddress</key>
 	<string>https://github.com/sk-izsk/z-alfred-workflow/tree/dev/workflows/z-system-monitor</string>
 </dict>

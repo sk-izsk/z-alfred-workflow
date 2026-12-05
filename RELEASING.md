@@ -9,6 +9,7 @@ Versions belong to individual workflows. Use these tag names in this repository:
 | `workflows/z-cald` | `z-cald/vX.Y.Z` | `Calendar.alfredworkflow` |
 | `workflows/z-brew` | `z-brew/vX.Y.Z` | `Brew.alfredworkflow` |
 | `workflows/z-speedtest` | `z-speedtest/vX.Y.Z` | `Speed Test.alfredworkflow` |
+| `workflows/z-dictionary` | `z-dictionary/vX.Y.Z` | `Dictionary.alfredworkflow` |
 | `workflows/z-github` | `z-github/vX.Y.Z` | `GitHub.alfredworkflow` |
 | `workflows/z-kill-process` | `z-kill-process/vX.Y.Z` | `Kill Process.alfredworkflow` |
 | `workflows/z-adhan-time` | `z-adhan-time/vX.Y.Z` | `Adhan Time.alfredworkflow` |

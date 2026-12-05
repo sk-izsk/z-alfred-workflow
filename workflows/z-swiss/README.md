@@ -13,7 +13,7 @@ Requires macOS, Alfred 6 Powerpack and Node.js 22+ or Bun.
 | Translate | `translate` | Translate 0.1.0+ |
 | Folder Navigator | `folders` | Folder Navigator 0.1.0+ |
 | Tag Manager | `tags` | Tag Manager 0.1.0+ |
-| System Monitor | `sysmon` | System Monitor 0.1.0+ |
+| Dictionary | `dict` | Dictionary 0.1.0+ |
 | Mole | `moleui` | Mole 0.1.0+ |
 | Emoji Picker | `emoji` | Emoji Picker 0.1.0+ |
 | Lunar Controls | `lunarui` | Lunar Controls 0.1.0+ |
@@ -32,6 +32,8 @@ Requires macOS, Alfred 6 Powerpack and Node.js 22+ or Bun.
 | Adhan Time | `adhan` | Adhan Time 0.1.0+ |
 | Currency Exchange | `currency` | Currency Exchange 0.1.0+ |
 | Calculate Anything | `calcany` | Calculate Anything bridge 0.1.0+ and its original conversion engine |
+
+System Monitor is now registered under Dev. The other Swiss entries are unchanged.
 
 Last Changed Files was canceled and is not included.
 

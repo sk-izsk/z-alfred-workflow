@@ -26,3 +26,14 @@ test("shared dashboard has visible Hyper Back and does not place Back in actions
   expect(JSON.stringify(ui.components())).toContain("Back  {var:back_label}");
   expect(ui.window.window.size.width).toBe(780);
 });
+
+test("System Monitor accepts Dev launches and carries a Dev return token", async () => {
+  const { launchInput, backVariables } = await import("../src/navigation.ts");
+  const { toolWindow } = await import("../ui/window.ts");
+  const id = "12345678-1234-1234-1234-123456789abc";
+  const input = "dev:v1:" + Buffer.from(JSON.stringify({ returnTo: id, query: "cpu" })).toString("base64url");
+  expect(launchInput(input)).toEqual({ returnTo: id, query: "cpu" });
+  expect(backVariables("sysmon_out", input)).toEqual({ sysmon_out: "back", dev_return: id });
+  expect(toolWindow.variablesconfig).toHaveProperty("dev_return");
+  expect(JSON.stringify(toolWindow)).not.toContain("swiss_return");
+});

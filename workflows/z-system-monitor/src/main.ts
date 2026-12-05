@@ -96,7 +96,7 @@ const main = async (): Promise<Action | void> => {
   if (cmd === "prepare-origin")
     return merge(vars(backVariables("sysmon_out", process.env.sysmon_query)), profileAction({ str, bool }));
   if (cmd === "post") {
-    if (process.env.sysmon_out === "back") performBack(process.env.swiss_return);
+    if (process.env.sysmon_out === "back") performBack(process.env.dev_return);
     return;
   }
   if (cmd === "launch") {
@@ -109,7 +109,7 @@ const main = async (): Promise<Action | void> => {
     );
   }
   const s = read(id);
-  if (cmd === "back") return finish({ sysmon_out: "back", swiss_return: s.returnTo });
+  if (cmd === "back") return finish({ sysmon_out: "back", dev_return: s.returnTo });
   if (cmd === "tick" || cmd === "refresh") {
     if (s.paused && cmd === "tick") return {};
     const sample = await snapshot(s.sample),

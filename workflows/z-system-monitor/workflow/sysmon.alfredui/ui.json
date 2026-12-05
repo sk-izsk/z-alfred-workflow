@@ -1,7 +1,7 @@
 {
   "bundleid": "com.izsk.system-monitor",
   "variablesconfig": {
-    "swiss_return": {
+    "dev_return": {
       "default": ""
     },
     "sysmon_session": {
@@ -152,7 +152,7 @@
                   "finish": {
                     "variables": {
                       "sysmon_out": "back",
-                      "swiss_return": "{var:swiss_return}"
+                      "dev_return": "{var:dev_return}"
                     }
                   }
                 }

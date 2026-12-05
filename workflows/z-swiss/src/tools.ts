@@ -13,6 +13,15 @@ export type Tool = {
 };
 export const tools: Tool[] = [
   {
+    id: "dictionary",
+    name: "Dictionary",
+    description: "English meanings, synonyms, antonyms, similar words and examples",
+    bundle: "com.izsk.dictionary",
+    trigger: "open",
+    minimum: "0.1.0",
+    keyword: "dict",
+  },
+  {
     id: "gif-search",
     name: "GIF Search",
     description: "GIF search, favorites and recents in list or grid views",
@@ -122,16 +131,6 @@ export const tools: Tool[] = [
     trigger: "open",
     minimum: "0.1.0",
     keyword: "moleui",
-  },
-
-  {
-    id: "system-monitor",
-    name: "System Monitor",
-    description: "Live CPU, memory, disks, power and network details",
-    bundle: "com.izsk.system-monitor",
-    trigger: "open",
-    minimum: "0.1.0",
-    keyword: "sysmon",
   },
 
   {
