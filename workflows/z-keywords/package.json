@@ -1,0 +1,26 @@
+{
+  "name": "alfred-keywords",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Find installed workflow keywords in Alfred results or a native comparison window",
+  "author": "izsk",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "bun build src/main.ts --target=node --format=esm --minify-syntax --outfile workflow/bin/keywords.mjs && bun scripts/build-workflow.ts",
+    "test": "bun test tests",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src tests ui scripts",
+    "fmt": "oxfmt src tests ui scripts",
+    "fmt:check": "oxfmt --check src tests ui scripts",
+    "check": "bun run typecheck && bun run lint && bun run fmt:check && bun run test",
+    "package": "bun run build && scripts/package.sh"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.6",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "typescript": "^7.0.2"
+  }
+}
