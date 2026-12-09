@@ -18,6 +18,7 @@ source, documentation, assets and package configuration under `workflows/`.
 | [Currency Exchange](workflows/z-currency) | Arithmetic, cross-rates, pinned targets and provider-based history | [0.3.0](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-currency%2Fv0.3.0) |
 | [Splitwise](workflows/z-splitwise) | Add, search, change and delete expenses with friends and groups | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-splitwise%2Fv0.1.1) |
 | [Calculate Anything](workflows/z-calculate-anything) | Native results using your installed unit/conversion engine | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-calculate-anything%2Fv0.1.1) |
+| [Workflow Keywords](workflows/z-keywords) | Search installed workflow keywords in Alfred results or a native comparison window | Unreleased |
 | [Workflow Manager](workflows/z-workflow-manager) | Installed workflows, Gallery, updates and configuration | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-workflow-manager%2Fv0.1.1) |
 | [Notion](workflows/z-notion) | Search, preview and create pages and databases; quick capture, notes and text | [0.1.0](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-notion%2Fv0.1.0) |
 | [Translate](workflows/z-translate) | Clipboard and text translation with native split panes | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-translate%2Fv0.1.1) |
