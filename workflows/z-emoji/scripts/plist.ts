@@ -82,18 +82,6 @@ export const infoPlist = {
   userconfigurationconfig: [
     text("kw_main", "Keyword", "emoji", "Open Emoji Picker."),
     ...hyperConfiguration(),
-    {
-      type: "popupbutton",
-      variable: "primary_action",
-      label: "Return action",
-      config: {
-        default: "copy",
-        pairs: [
-          ["Copy", "copy"],
-          ["Paste", "paste"],
-        ],
-      },
-    },
     text(
       "max_version",
       "Maximum emoji version",
@@ -117,5 +105,5 @@ export const infoPlist = {
   ],
   variablesdontexport: [],
   readme:
-    "Offline emoji search, favorites, recents and variants. Use Command-K for actions. Back (Hyper+B) returns one level or to Swiss. Built with help from AI tools. See README for sources and limitations.",
+    "Offline emoji search, favorites, recents and variants. Return copies and closes; paste manually with Command-V. Use Command-K for actions. Back (Hyper+B) returns one level or to Swiss. Built with help from AI tools. See README for sources and limitations.",
 };

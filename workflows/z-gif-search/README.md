@@ -8,7 +8,9 @@ Search animated GIFs from the standalone `gifsearch` keyword or Swiss. Choose **
 
 ## Actions
 
-Command-K offers Copy GIF, Copy GIF Link, Copy Markdown, Paste Markdown, favorite/unfavorite, animated Details, Copy Page Link, Open in Browser, Download GIF, Load More, Refresh and Configuration. Return defaults to copying the actual GIF file; change it in Workflow Configuration. Downloads use unique filenames in Downloads. Details has its own visible Back action; closing it returns to the same results. Hyper+B returns to Swiss with its previous search/selection, or Alfred search when invoked independently.
+Return copies the selected GIF file and closes the picker. Choose GIF link or Markdown in Workflow Configuration to copy that format instead. Paste manually with **⌘V**; apps must support file attachments to paste the GIF file.
+
+Command-K offers Copy GIF, Copy GIF Link, Copy Markdown, favorite/unfavorite, animated Details, Copy Page Link, Open in Browser, Download GIF, Load More, Refresh and Configuration. Explicit Copy actions keep the picker open. Downloads use unique filenames in Downloads. Details has its own visible Back action; closing it returns to the same results. Hyper+B returns to Swiss with its previous search/selection, or Alfred search when invoked independently.
 
 ![Compact native GIF grid](assets/screenshots/grid.png)
 
@@ -18,7 +20,7 @@ GIPHY and Klipy use the public service endpoints used by the pinned Raycast refe
 
 Choose **GIPHY direct** to use the official GIPHY API with your own key: **Actions (⌘K) → Set GIPHY API Key…**. The key is kept in your macOS Keychain (service `com.izsk.gif-search`), never in Alfred's preferences, search caches or command arguments; **Remove GIPHY API Key** deletes it. A key saved by an earlier version is moved to the Keychain automatically. GIPHY search is limited to 50 characters. Results are cached for five minutes by default; configure 0–60 minutes, or Command-R to fetch now. A failed refresh reports an error and keeps existing results instead of presenting them as newly fetched. Favorites/recent GIF metadata stays local. Network searches go to the selected provider; previews load from its media host.
 
-List, grid and Details all use Alfred's native image view, which plays the GIF animation (no web view). GIF files are downloaded on explicit Copy/Download, limited to 30 MB and checked for GIF content. No cleanup or dependency installation runs automatically.
+List, grid and Details all use Alfred's native image view, which plays the GIF animation (no web view). GIF files are downloaded on explicit Copy/Download, limited to 30 MB and checked for GIF content. No cleanup or dependency installation runs automatically. Copying does not simulate keystrokes or require Accessibility permission.
 
 ## Configuration
 
@@ -31,7 +33,7 @@ Open the workflow in Alfred Preferences → **Configure Workflow**.
 | Back shortcut | Hyper+B (`⌃⌥⇧⌘B`) | Hyper modifier checkboxes plus a Back key; turn Hyper off to use a custom shortcut instead. |
 | GIF provider | GIPHY (reference service) |  |
 | Search cache (minutes) | `5` | 0 always fetches; Command-R refreshes immediately. Maximum 60 minutes. |
-| Return action | Copy GIF file |  |
+| Return action | Copy GIF file | Choose what Return copies before closing the picker. Paste manually with Command-V. |
 | Actions shortcut | `⌘K` | Open actions. |
 | Node.js executable | — | Optional absolute executable path. |
 | Open window | Inside Alfred |  |

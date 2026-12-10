@@ -60,9 +60,7 @@ const render = (s: State): Action => {
       statusLabel: {
         text: `${s.rows.length} GIFs · ${s.fetched ? new Date(s.fetched).toLocaleTimeString() : "Local"} · ${s.more ? "More in Actions" : s.source}`,
       },
-      primary: {
-        text: str("primary_action", "copyfile") === "copyfile" ? "Copy GIF  ↩" : "Copy  ↩",
-      },
+      primary: { text: "Copy & Close  ↩" },
     },
     true,
   );
@@ -128,12 +126,6 @@ const main = async (): Promise<Action | void> => {
     );
   if (cmd === "post") {
     if (process.env.gifsearch_out === "back") performBack(process.env.swiss_return);
-    if (process.env.gifsearch_out === "paste")
-      execFileSync(
-        "/usr/bin/osascript",
-        ["-e", 'tell application "System Events" to keystroke "v" using command down'],
-        { timeout: 5000 },
-      );
     return;
   }
   if (cmd === "launch") {
@@ -244,7 +236,6 @@ const main = async (): Promise<Action | void> => {
             menuItem("Copy GIF", ["copyfile", id, e.id]),
             menuItem("Copy GIF Link", ["link", id, e.id]),
             menuItem("Copy Markdown", ["markdown", id, e.id]),
-            menuItem("Paste Markdown", ["paste", id, e.id]),
             menuItem(
               preferences().favorites.some((x) => x.id === e.id)
                 ? "Remove Favorite"
@@ -264,7 +255,9 @@ const main = async (): Promise<Action | void> => {
       menuItem("Workflow Configuration…", ["configure", id]),
     ]);
   if (!e) throw new Error("Select a GIF first.");
-  const action = cmd === "open" ? str("primary_action", "copyfile") : cmd;
+  const configured = cmd === "open" ? str("primary_action", "copyfile") : cmd;
+  // Accept the briefly available pastefile setting as file-copy, without simulating paste.
+  const action = configured === "pastefile" ? "copyfile" : configured;
   if (action === "favorite") {
     remember(e, true);
     return ["favorites", "recent"].includes(s.source)
@@ -318,7 +311,9 @@ const main = async (): Promise<Action | void> => {
     }
     return merge(
       { copy: { type: "file", src: [file] } },
-      update({ statusLabel: { text: "Copied GIF file" } }, true),
+      cmd === "open" || cmd === "pastefile"
+        ? finish({ gifsearch_out: "copied" })
+        : update({ statusLabel: { text: "Copied GIF file" } }, true),
     );
   }
   if (["link", "markdown", "page", "paste"].includes(action)) {
@@ -326,8 +321,8 @@ const main = async (): Promise<Action | void> => {
     const markdown = `![${e.title.replace(/[[\]\\\n]/g, " ")}](${e.url})`;
     return merge(
       copy(action === "link" ? e.url : action === "page" ? e.page : markdown),
-      action === "paste"
-        ? finish({ gifsearch_out: "paste" })
+      cmd === "open" || action === "paste"
+        ? finish({ gifsearch_out: "copied" })
         : update({ statusLabel: { text: "Copied" } }, true),
     );
   }
