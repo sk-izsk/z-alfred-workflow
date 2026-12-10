@@ -54,7 +54,8 @@ test("variants Back restores the exact category, query and selection", () => {
   expect(read(s.id).query).toBe("thumb");
   expect(read(s.id).selected).toBe(entry.id);
   const menu = JSON.stringify(invoke("menu", entry.id));
-  expect(menu).toContain("Paste Emoji");
+  expect(menu).toContain("Copy Emoji");
+  expect(menu).not.toContain("Paste Emoji");
   expect(menu).not.toContain('"Back');
 });
 
@@ -143,4 +144,29 @@ test("selection updates footer name, category buttons filter, and list remains a
   expect(JSON.stringify(invoke("view-menu"))).toContain("List view");
   expect(JSON.stringify(invoke("layout", "list"))).toContain("rowTitle");
   expect(invoke("tone", "99")).toEqual({});
+});
+
+test("Return copies the chosen emoji and closes, including legacy paste settings", () => {
+  const s = create("thumb", "");
+  const entry = emojis.find((e) => e.emoji === "👍🏽")!;
+  s.selected = emojis[0]!.id;
+  save(s);
+  const invoke = (command: string, primary?: string) => {
+    const env = { ...process.env };
+    delete env.primary_action;
+    if (primary) env.primary_action = primary;
+    return JSON.parse(
+      execFileSync(process.execPath, [join(import.meta.dir, "../src/main.ts"), command, s.id, entry.id], {
+        encoding: "utf8",
+        env,
+      }),
+    );
+  };
+  const result = invoke("open");
+  expect(result.copy).toEqual({ type: "text", src: entry.emoji });
+  expect(result.finish.variables.emoji_out).toBe("copied");
+  expect(invoke("copy").finish).toBeUndefined();
+  expect(invoke("open", "copy").finish.variables.emoji_out).toBe("copied");
+  expect(invoke("open", "paste").finish.variables.emoji_out).toBe("copied");
+  expect(invoke("paste", "copy").finish.variables.emoji_out).toBe("copied");
 });

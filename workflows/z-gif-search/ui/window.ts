@@ -5,7 +5,7 @@ const ui = dashboard({
   cli: "gifsearch",
   title: "GIF Search",
   placeholder: "Search GIFs…",
-  primary: "Copy GIF  ↩",
+  primary: "Copy & Close  ↩",
 });
 ui.window.window.root.shortcuts = ui.window.window.root.shortcuts.filter(
   (x) => !["↑", "↓"].includes(x.shortcut),

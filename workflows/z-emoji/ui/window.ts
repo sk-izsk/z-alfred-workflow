@@ -25,7 +25,7 @@ const ui = dashboard({
   cli: "emoji",
   title: "Emoji Picker",
   placeholder: "Search emoji",
-  primary: "Copy  ↩",
+  primary: "Copy & Close  ↩",
 });
 for (const [index, direction] of [
   [0, "selectup"],

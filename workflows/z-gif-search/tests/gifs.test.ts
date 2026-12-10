@@ -1,18 +1,22 @@
-import { afterAll, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { afterAll, expect, test, mock } from "bun:test";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import {
-  normalize,
-  validURL,
-  bounded,
-  preferences,
-  savePreferences,
-  remember,
-  search,
-} from "../src/gifs.ts";
-import { create, read, save } from "../src/state.ts";
-import { components } from "../ui/window.ts";
+// Keep all tests independent of the user's actual Keychain and GIPHY account.
+mock.module("../../../shared/keychain.ts", () => ({
+  keychain: () => ({
+    read: () => "",
+    migrate: () => undefined,
+    save: () => undefined,
+    remove: () => undefined,
+  }),
+}));
+const { normalize, validURL, bounded, preferences, savePreferences, remember, search } =
+  await import("../src/gifs.ts");
+const { create, read, save } = await import("../src/state.ts");
+const { components } = await import("../ui/window.ts");
 import { launchInput } from "../src/navigation.ts";
 const root = mkdtempSync(join(tmpdir(), "gif-tests-"));
 const before = { ...process.env };
@@ -85,4 +89,38 @@ test("list/grid keep provider controls beside each other and session state intac
 test("response size is bounded even without content length; direct API requires own key", async () => {
   await expect(bounded(new Response("123456"), 5)).rejects.toThrow("too large");
   await expect(search("test", "direct", 0, true)).rejects.toThrow("API key");
+});
+
+test("Return copies the selected GIF format and closes without automatic paste", () => {
+  const s = create("hello", "");
+  const e = normalize(raw, "giphy")[0]!;
+  s.rows = [e];
+  s.selected = e.id;
+  save(s);
+  const file = join(root, "cache", `${createHash("sha256").update(e.url).digest("hex")}.gif`);
+  writeFileSync(file, "GIF89a"); // A local fixture: no download, clipboard or paste is performed.
+  const invoke = (command: string, primary?: string, selected = e.id) => {
+    const env = { ...process.env };
+    delete env.primary_action;
+    if (primary) env.primary_action = primary;
+    return JSON.parse(
+      execFileSync(
+        process.execPath,
+        [join(import.meta.dir, "../src/main.ts"), command, s.id, selected],
+        { encoding: "utf8", env },
+      ),
+    );
+  };
+  const result = invoke("open");
+  expect(result.copy).toEqual({ type: "file", src: [file] });
+  expect(result.finish.variables.gifsearch_out).toBe("copied");
+  expect(invoke("copyfile").finish).toBeUndefined();
+  expect(invoke("open", "copyfile").finish.variables.gifsearch_out).toBe("copied");
+  expect(invoke("open", "pastefile").finish.variables.gifsearch_out).toBe("copied");
+  expect(invoke("open", "link").copy.src).toBe(e.url);
+  expect(invoke("open", "link").finish.variables.gifsearch_out).toBe("copied");
+  expect(invoke("open", "markdown").finish.variables.gifsearch_out).toBe("copied");
+  const invalid = invoke("open", undefined, "changed-or-missing");
+  expect(invalid.copy).toBeUndefined();
+  expect(invalid.finish).toBeUndefined();
 });

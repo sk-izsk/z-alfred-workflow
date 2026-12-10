@@ -162,7 +162,7 @@
 		</dict>
 	</array>
 	<key>readme</key>
-	<string>Offline emoji search, favorites, recents and variants. Use Command-K for actions. Back (Hyper+B) returns one level or to Swiss. Built with help from AI tools. See README for sources and limitations.</string>
+	<string>Offline emoji search, favorites, recents and variants. Return copies and closes; paste manually with Command-V. Use Command-K for actions. Back (Hyper+B) returns one level or to Swiss. Built with help from AI tools. See README for sources and limitations.</string>
 	<key>uidata</key>
 	<dict>
 		<key>KEYWORD</key>
@@ -341,30 +341,6 @@
 			<key>config</key>
 			<dict>
 				<key>default</key>
-				<string>copy</string>
-				<key>pairs</key>
-				<array>
-					<array>
-						<string>Copy</string>
-						<string>copy</string>
-					</array>
-					<array>
-						<string>Paste</string>
-						<string>paste</string>
-					</array>
-				</array>
-			</dict>
-			<key>label</key>
-			<string>Return action</string>
-			<key>type</key>
-			<string>popupbutton</string>
-			<key>variable</key>
-			<string>primary_action</string>
-		</dict>
-		<dict>
-			<key>config</key>
-			<dict>
-				<key>default</key>
 				<string>17</string>
 				<key>placeholder</key>
 				<string>17</string>
@@ -446,7 +422,7 @@
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>0.2.0</string>
+	<string>0.2.1</string>
 	<key>webaddress</key>
 	<string>https://github.com/sk-izsk/z-alfred-workflow/tree/dev/workflows/z-emoji</string>
 </dict>

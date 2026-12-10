@@ -49,7 +49,7 @@ const render = (s: State): Action => {
         values.find((e) => e.id === s.selected)?.name,
       ),
       ...controlUpdates(s.category, prefs.tone),
-      primary: { text: `${str("primary_action", "copy") === "paste" ? "Paste" : "Copy"}  ↩` },
+      primary: { text: "Copy & Close  ↩" },
     },
     true,
   );
@@ -61,12 +61,6 @@ const main = async (): Promise<Action | void> => {
     return merge(vars(backVariables("emoji_out", process.env.emoji_query)), profileAction({ str, bool }));
   if (cmd === "post") {
     if (process.env.emoji_out === "back") performBack(process.env.swiss_return);
-    if (process.env.emoji_out === "paste")
-      execFileSync(
-        "/usr/bin/osascript",
-        ["-e", 'tell application "System Events" to keystroke "v" using command down'],
-        { timeout: 5000 },
-      );
     return;
   }
   if (cmd === "launch") {
@@ -164,9 +158,9 @@ const main = async (): Promise<Action | void> => {
   if (cmd === "open" || cmd === "copy" || cmd === "paste") {
     const entry = find(selected);
     record(entry.id);
-    const paste = cmd === "paste" || (cmd === "open" && str("primary_action", "copy") === "paste");
-    return paste
-      ? merge(copy(entry.emoji), finish({ emoji_out: "paste" }))
+    // Legacy paste commands now copy and close too; no automatic paste is performed.
+    return cmd === "open" || cmd === "paste"
+      ? merge(copy(entry.emoji), finish({ emoji_out: "copied" }))
       : merge(copy(entry.emoji), update({ statusLabel: { text: `Copied ${entry.emoji}` } }, true));
   }
   if (cmd === "shortcode") return copy(find(selected).shortcode);
@@ -192,7 +186,6 @@ const main = async (): Promise<Action | void> => {
       menuItem("Favorites", ["category", id, "Favorites"]),
       menuItem("Recent", ["category", id, "Recent"]),
       menuItem("Copy Emoji", ["copy", id, selected]),
-      menuItem("Paste Emoji", ["paste", id, selected]),
       menuItem(preferences().favorites.includes(selected) ? "Remove Favorite" : "Add Favorite", [
         "favorite",
         id,

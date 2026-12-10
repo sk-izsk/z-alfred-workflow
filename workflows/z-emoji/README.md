@@ -24,8 +24,8 @@ Arrow keys move through the grid and update the footer name.
 
 ## Actions
 
-- **↩** copies the emoji (Configuration can make it paste instead).
-- **⌘K**: Copy, Paste, Add/Remove Favorite, Skin Tone / Variants, Copy Descriptive Shortcode,
+- **↩** copies the selected emoji and immediately closes the picker. Paste manually with **⌘V**.
+- **⌘K**: Copy, Add/Remove Favorite, Skin Tone / Variants, Copy Descriptive Shortcode,
   Emojipedia and Configuration.
 - Variants open a child list; **Back** (Hyper+B) restores the previous filter, category and selection,
   and from the first screen returns to Swiss when opened there.
@@ -39,7 +39,7 @@ Recents keep the latest 80 distinct picks. Favourites and recents stay on your M
 - The whole dataset (flags and skin-tone sequences included) is bundled: no API call or download.
 - Newer emoji need a macOS font that has them; lower **maximum emoji version** in Configuration if
   you see blank squares.
-- Paste uses System Events ⌘V, so Alfred needs Accessibility permission.
+- Copying does not simulate keystrokes or require Accessibility permission.
 
 ## Configuration
 
@@ -50,7 +50,6 @@ Open the workflow in Alfred Preferences → **Configure Workflow**.
 | --- | --- | --- |
 | Keyword | `emoji` | Open Emoji Picker. |
 | Back shortcut | Hyper+B (`⌃⌥⇧⌘B`) | Hyper modifier checkboxes plus a Back key; turn Hyper off to use a custom shortcut instead. |
-| Return action | Copy |  |
 | Maximum emoji version | `17` | Use an older version if your macOS font does not display newer emoji. |
 | Actions shortcut | `⌘K` | Open actions. |
 | Node.js executable | — | Optional absolute executable path. |

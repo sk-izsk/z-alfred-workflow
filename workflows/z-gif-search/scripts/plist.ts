@@ -109,6 +109,8 @@ export const infoPlist = {
       type: "popupbutton",
       variable: "primary_action",
       label: "Return action",
+      description:
+        "Choose what Return copies before closing the picker. Paste manually with Command-V.",
       config: {
         default: "copyfile",
         pairs: [
@@ -134,5 +136,5 @@ export const infoPlist = {
     },
   ],
   readme:
-    "Search GIFs, favorites and recents with list/grid layouts. Use Command-K for actions. Back (Hyper+B) returns one level or to Swiss. Built with help from AI tools. See README for sources and limitations.",
+    "Search GIFs, favorites and recents with list/grid layouts. Return copies and closes; paste manually with Command-V. Use Command-K for actions. Back (Hyper+B) returns one level or to Swiss. Built with help from AI tools. See README for sources and limitations.",
 };

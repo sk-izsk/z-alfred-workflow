@@ -162,7 +162,7 @@
 		</dict>
 	</array>
 	<key>readme</key>
-	<string>Search GIFs, favorites and recents with list/grid layouts. Use Command-K for actions. Back (Hyper+B) returns one level or to Swiss. Built with help from AI tools. See README for sources and limitations.</string>
+	<string>Search GIFs, favorites and recents with list/grid layouts. Return copies and closes; paste manually with Command-V. Use Command-K for actions. Back (Hyper+B) returns one level or to Swiss. Built with help from AI tools. See README for sources and limitations.</string>
 	<key>uidata</key>
 	<dict>
 		<key>KEYWORD</key>
@@ -409,6 +409,8 @@
 					</array>
 				</array>
 			</dict>
+			<key>description</key>
+			<string>Choose what Return copies before closing the picker. Paste manually with Command-V.</string>
 			<key>label</key>
 			<string>Return action</string>
 			<key>type</key>
@@ -480,7 +482,7 @@
 		</dict>
 	</array>
 	<key>version</key>
-	<string>0.2.1</string>
+	<string>0.2.2</string>
 	<key>webaddress</key>
 	<string>https://github.com/sk-izsk/z-alfred-workflow/tree/dev/workflows/z-gif-search</string>
 </dict>
