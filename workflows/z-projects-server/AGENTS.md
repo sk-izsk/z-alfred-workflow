@@ -1,4 +1,4 @@
-# Projects Server
+# Project
 
 - Independent Bun + TypeScript project; generate UI/plist from source.
 - Discover files without executing project code. Never install dependencies automatically.

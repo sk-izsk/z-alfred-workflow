@@ -1,3 +1,4 @@
+import { editorConfiguration } from "../src/editor.ts";
 import { terminalConfiguration } from "../../../shared/terminal.ts";
 import { hyperConfiguration } from "../../../shared/ui-profile.ts";
 import pkg from "../package.json" with { type: "json" };
@@ -10,7 +11,7 @@ const text = (variable: string, label: string, value: string, description: strin
 });
 export const infoPlist = {
   bundleid: "com.izsk.projects-server",
-  name: "Projects Server",
+  name: "Project",
   createdby: "izsk",
   category: "Tools",
   disabled: false,
@@ -24,7 +25,7 @@ export const infoPlist = {
       version: 1,
       config: {
         keyword: "{var:kw_main}",
-        text: "Projects Server",
+        text: "Project",
         subtext: pkg.description,
         argumenttype: 1,
         withspace: true,
@@ -81,21 +82,7 @@ export const infoPlist = {
     ]),
   ),
   userconfigurationconfig: [
-    text("kw_main", "Keyword", "projects-server", "Open Projects Server."),
-    {
-      type: "textarea",
-      variable: "watch_folders",
-      label: "Watched parent folders",
-      description:
-        "One absolute folder path per line (~ is supported). Projects are discovered recursively on open and Refresh. Nothing runs automatically.",
-      config: { default: "~/Projects", required: false },
-    },
-    text(
-      "scan_depth",
-      "Discovery depth",
-      "6",
-      "Nested folder levels to inspect (0–12). Dependencies, hidden folders and build output are skipped.",
-    ),
+    text("kw_main", "Keyword", "project", "Open your saved projects."),
     text(
       "python_command",
       "Python executable",
@@ -104,11 +91,12 @@ export const infoPlist = {
     ),
     ...hyperConfiguration(),
     ...terminalConfiguration(),
+    ...editorConfiguration(),
     text(
       "refresh_seconds",
       "Refresh interval (seconds)",
       "5",
-      "Refresh task status only while this window is open; range 2–60 seconds. Project discovery runs on open and Refresh.",
+      "Refresh task status only while this window is open; range 2–60 seconds. Project scripts reload on open and Refresh.",
     ),
     text("actions_shortcut", "Actions shortcut", "⌘K", "Open actions."),
     text("node_path", "Node.js executable", "", "Optional absolute executable path."),
@@ -127,5 +115,5 @@ export const infoPlist = {
   ],
   variablesdontexport: [],
   readme:
-    "Show only projects with a runnable server. Start, stop, restart and open project servers in your selected terminal. Configure Watched parent folders (one per line). Nothing runs until you review and launch it. Command-K offers start, stop, restart, browser and Add Server actions. Back (Hyper+B) returns one level or to Dev. Built with help from AI tools.",
+    "Add project folders to your saved list, then run their servers and other scripts. Command-K offers Add/Remove Project, Open in Terminal, Open in Editor and Workflow Settings. Choose your terminal and editor in Settings. Back returns one level or to Dev. Built with help from AI tools.",
 };

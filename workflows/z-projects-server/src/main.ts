@@ -1,11 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { basename, join } from "node:path";
-import { realpathSync } from "node:fs";
+import { join } from "node:path";
 import { openTerminal } from "../../../shared/terminal.ts";
 import { osascript } from "../../../shared/proc.ts";
 import { freshSelection } from "../../../shared/dashboard.ts";
 import { profileCommand, profileAction } from "../../../shared/ui-profile.ts";
-import { str, bool, workflowDir, cacheDir, dataDir, readJson, writeJson } from "./env.ts";
+import { str, bool, workflowDir, cacheDir, dataDir } from "./env.ts";
 import {
   create,
   read,
@@ -16,21 +15,9 @@ import {
   backLevel,
   type State,
 } from "./state.ts";
-import {
-  canonicalRoots,
-  folders,
-  discover,
-  validateScript,
-  customScript,
-  assertScope,
-  quote,
-  digest,
-  type Project,
-  type Script,
-  loadProject,
-  within,
-} from "./projects.ts";
-import { serverProjects } from "./server-detection.ts";
+import { validateScript, customScript, assertScope, quote, type Project, type Script } from "./projects.ts";
+import { addProject, removeProject, registeredProjects, registryKey, loadSavedProjects } from "./registry.ts";
+import { openEditor } from "./editor.ts";
 import {
   active,
   tasks,
@@ -65,13 +52,8 @@ import {
   type Action,
 } from "./ui.ts";
 await profileCommand(() => import("./env.ts"));
-const settings = () => ({
-  paths: folders(str("watch_folders", "~/Projects")),
-  depth: Math.min(12, Math.max(0, Number(str("scan_depth", "6")) || 0)),
-  python: str("python_command", "python3"),
-});
-const roots = (): string[] => canonicalRoots(settings().paths).roots;
-const catalogueKey = () => digest(JSON.stringify(["servers-only-v1", settings()]));
+const python = () => str("python_command", "python3");
+const roots = (): string[] => registeredProjects().map((p) => p.path);
 const projectFor = (s: State): Project => {
   const project = s.projects.find((p) => p.id === s.view.project);
   if (!project) throw new Error("Select a project or Refresh.");
@@ -83,7 +65,7 @@ const scriptFor = (s: State, value: string): Script => {
   return selected;
 };
 const validate = async (project: Project, selected: Script): Promise<void> => {
-  await validateScript(project, selected, roots(), customScripts(), settings().python);
+  await validateScript(project, selected, roots(), customScripts(), python());
 };
 const urlsFor = (s: State, task?: Task): string[] => (task ? s.browser[task.id] || [] : []);
 const filtered = (s: State) => {
@@ -94,14 +76,14 @@ const filtered = (s: State) => {
         return {
           uid: e.id,
           "rowTitle.text": `${e.name}  ·  ${taskLabel(task)}`,
-          "rowDescription.text": `${e.kind} · ${urls.join(" · ") || e.command}`,
+          "rowDescription.text": `${e.server ? "Server" : e.kind} · ${urls.join(" · ") || e.command}`,
           "rowDescription.tooltip": e.command,
           "rowIcon.image.type": "symbol",
           "rowIcon.image.src": task && active(task) ? "play.circle.fill" : "terminal",
         };
       })
     : searchProjects(
-        serverProjects(s.projects),
+        s.projects,
         s.view.query,
         new Set(s.tasks.filter(active).map((t) => t.project.path)),
       ).map((p) => {
@@ -109,7 +91,7 @@ const filtered = (s: State) => {
         return {
           uid: p.id,
           "rowTitle.text": `${p.name}${running ? `  ·  ${running} running` : ""}`,
-          "rowDescription.text": `${p.scripts.length} ${p.scripts.length === 1 ? "server" : "servers"} · ${p.path}`,
+          "rowDescription.text": `${p.scripts.length} scripts · ${p.path}`,
           "rowDescription.tooltip": p.path,
           "rowIcon.image.type": "symbol",
           "rowIcon.image.src": "folder",
@@ -117,12 +99,10 @@ const filtered = (s: State) => {
       });
 };
 const render = (s: State, rebuild = false): Action => {
-  const visible = serverProjects(s.projects);
-  if (s.view.project && !visible.some((p) => p.id === s.view.project)) {
-    const previous = s.projects.find((p) => p.id === s.view.project);
-    if (previous) visible.push({ ...previous, scripts: [] });
+  if (!s.view.project) {
+    const saved = new Set(registeredProjects().map((p) => p.id));
+    s.projects = s.projects.filter((p) => saved.has(p.id));
   }
-  s.projects = visible;
   const rows = filtered(s);
   if (!rows.some((row) => row.uid === s.view.selected)) s.view.selected = rows[0]?.uid || "";
   const task = s.view.project ? taskFor(s.tasks, projectFor(s).path, s.view.selected) : undefined;
@@ -135,26 +115,28 @@ const render = (s: State, rebuild = false): Action => {
           data: { src: rows },
           select: s.view.selected,
           placeholder: s.view.project
-            ? "No servers. Actions → Add Server…"
-            : "No server projects. Actions → Add Server… or Watched Folders…",
+            ? "No scripts. Actions → Add Command…"
+            : "Add a project folder to get started.",
         },
         primary: {
-          enabled: !!s.view.selected,
+          enabled: !s.view.project || !!s.view.selected,
           text: !s.view.project
-            ? "View Servers  ↩"
+            ? s.projects.length
+              ? "View Scripts  ↩"
+              : "Add Project  ↩"
             : urlsFor(s, task).length
               ? "Open in Browser  ↩"
               : task && active(task)
                 ? "Task Actions  ↩"
-                : "Start Server  ↩",
+                : "Run Script  ↩",
         },
         location: {
           text: s.view.project ? projectFor(s).name : "Projects",
-          tooltip: s.view.project ? projectFor(s).path : settings().paths.join("\n"),
+          tooltip: s.view.project ? projectFor(s).path : "Your saved projects",
         },
-        query: { placeholder: s.view.project ? "Search servers…" : "Search server projects…" },
+        query: { placeholder: s.view.project ? "Search scripts…" : "Search projects…" },
         statusLabel: {
-          text: s.warnings[0] || `${serverProjects(s.projects).length} server projects`,
+          text: s.warnings[0] || `${s.projects.length} projects`,
           tooltip: s.warnings.join("\n"),
           colour: s.warnings.length ? "systemOrangeColor" : "secondaryLabelColor",
         },
@@ -168,10 +150,7 @@ const refresh = async (s: State, rescan: boolean): Promise<Action> => {
   if ((s.requestAt || 0) > ticket) return {};
   s.requestAt = ticket;
   save(s);
-  const config = settings();
-  const result = rescan
-    ? await discover(config.paths, config.depth, customScripts(), config.python)
-    : undefined;
+  const result = rescan ? await loadSavedProjects(customScripts(), python()) : undefined;
   const all = await refreshTasks(),
     browser = await liveBrowserURLs(all);
   const latest = read(s.id);
@@ -182,12 +161,8 @@ const refresh = async (s: State, rescan: boolean): Promise<Action> => {
     latest.projects = result.projects;
     latest.warnings = result.warnings;
     latest.scannedAt = Date.now();
-    latest.serverOnly = true;
-    writeJson(join(cacheDir(), "catalogue.json"), {
-      key: catalogueKey(),
-      projects: result.projects,
-    });
-    // Keep the navigation level if a watched folder disappears; Back still restores its parent.
+    latest.registryKey = registryKey();
+    // Keep the navigation level if a saved project disappears; Back still restores its parent.
     if (latest.view.project && !latest.projects.some((p) => p.id === latest.view.project)) {
       const previous = s.projects.find((p) => p.id === latest.view.project);
       if (previous) latest.projects.push({ ...previous, scripts: [] });
@@ -236,17 +211,14 @@ export const review = (s: State, selected: Script, mode: "run" | "restart" | "re
       },
       { id: "reviewError", type: "label", text: "", colour: "systemRedColor", linebreak: "wordwrap" },
       button(
-        mode === "remove" ? "Remove Command  ↩" : mode === "restart" ? "Restart  ↩" : "Start Server  ↩",
-        script(
-          [
-            mode === "remove" ? "remove-custom" : mode === "restart" ? "restart" : "run",
-            s.id,
-            selected.id,
-            selected.revision,
-            mode === "restart" ? taskFor(s.tasks, projectFor(s).path, selected.id)?.id || "" : "",
-          ],
-          true,
-        ),
+        mode === "remove" ? "Remove Command  ↩" : mode === "restart" ? "Restart  ↩" : "Run Script  ↩",
+        script([
+          mode === "remove" ? "remove-custom" : mode === "restart" ? "restart" : "run",
+          s.id,
+          selected.id,
+          selected.revision,
+          mode === "restart" ? taskFor(s.tasks, projectFor(s).path, selected.id)?.id || "" : "",
+        ]),
       ),
     ],
   });
@@ -267,12 +239,12 @@ export const editor = (s: State, selected?: Script): Action => {
     components: [
       {
         type: "label",
-        text: selected ? "Edit Server" : "Add Server",
+        text: selected ? "Edit Command" : "Add Command",
         font: { size: 17, weight: "semibold" },
       },
       {
         type: "label",
-        text: (s.view.project ? projectFor(s) : s.editProject)?.path || "",
+        text: projectFor(s).path,
         linebreak: "truncatemiddle",
       },
       { type: "label", text: "Name" },
@@ -300,7 +272,7 @@ export const editor = (s: State, selected?: Script): Action => {
         linebreak: "wordwrap",
       },
       { id: "commandError", type: "label", text: "", colour: "systemRedColor", linebreak: "wordwrap" },
-      button("Save Server  ↩", saveAction),
+      button("Save Command  ↩", saveAction),
     ],
   });
 };
@@ -341,31 +313,39 @@ const menu = (s: State, value: string): Action => {
     if (task && active(task)) {
       if (urlsFor(s, task).length) items.push(menuItem("Open in Browser", ["browser", s.id, selected.id]));
       items.push(
-        menuItem(task.status === "pending" ? "Cancel Pending Launch" : "Stop Server", [
+        menuItem(task.status === "pending" ? "Cancel Pending Launch" : "Stop Script", [
           "stop",
           s.id,
           task.id,
         ]),
       );
       if (task.status !== "pending")
-        items.push(menuItem("Restart Server…", ["review-restart", s.id, selected.id]));
-    } else items.push(menuItem("Start Server…", ["review-run", s.id, selected.id]));
+        items.push(menuItem("Restart Script…", ["review-restart", s.id, selected.id]));
+    } else items.push(menuItem("Run Script…", ["review-run", s.id, selected.id]));
     items.push(menuItem("Copy Command", ["copy", s.id, selected.id]));
     if (selected.id.startsWith("custom:"))
       items.push(
-        menuItem("Edit Server…", ["edit-custom", s.id, selected.id]),
-        menuItem("Remove Server…", ["review-remove", s.id, selected.id]),
+        menuItem("Edit Command…", ["edit-custom", s.id, selected.id]),
+        menuItem("Remove Command…", ["review-remove", s.id, selected.id]),
       );
   }
-  items.push(menuItem("Add Server…", ["add-custom", s.id]));
+  if (s.view.project) items.push(menuItem("Add Command…", ["add-custom", s.id]));
+  if (!s.view.project) items.push(menuItem("Add Project…", ["add-project", s.id]));
   if (project)
     items.push(
       menuItem(`Open in ${str("terminal_app", "Ghostty")}`, ["terminal", s.id, project.id]),
+      menuItem(
+        str("editor_app", "Visual Studio Code") === "custom"
+          ? "Open in Editor"
+          : `Open in ${str("editor_app", "Visual Studio Code") === "Visual Studio Code" ? "VS Code" : str("editor_app")}`,
+        ["editor", s.id, project.id],
+      ),
       menuItem("Show in Finder", ["finder", s.id, project.id]),
+      menuItem("Remove Project from List", ["remove-project", s.id, project.id]),
     );
   items.push(
-    menuItem("Discover Projects / Refresh", ["refresh", s.id], "⌘R"),
-    menuItem("Watched Folders / Configuration…", ["configure", s.id]),
+    menuItem("Refresh Scripts", ["refresh", s.id], "⌘R"),
+    menuItem("Workflow Settings…", ["configure", s.id]),
   );
   return popup("actionsButton", items);
 };
@@ -376,7 +356,7 @@ const worker = async (id: string): Promise<void> => {
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.once(signal, close);
   try {
     await executeTask(id, { validate, start: startProcess });
-    process.stdout.write(`\nProjects Server: ${taskLabel(readTask(id))}\n`);
+    process.stdout.write(`\nProject: ${taskLabel(readTask(id))}\n`);
   } catch (error) {
     await locked(async () => {
       const task = readTask(id);
@@ -409,11 +389,10 @@ const main = async (): Promise<Action | void> => {
   if (cmd === "launch") {
     const origin = launchInput(process.env.projectsserver_query),
       s = create(origin.query, origin.returnTo);
-    const cached = readJson<{ key: string; projects: Project[] } | null>(
-      join(cacheDir(), "catalogue.json"),
-      null,
-    );
-    if (cached?.key === catalogueKey()) s.projects = cached.projects;
+    const initial = await loadSavedProjects(customScripts(), python());
+    s.projects = initial.projects;
+    s.warnings = initial.warnings;
+    s.registryKey = registryKey();
     s.tasks = tasks();
     return merge(vars({ projectsserver_session: s.id }), render(s, true), {
       pulse: {
@@ -425,7 +404,7 @@ const main = async (): Promise<Action | void> => {
     });
   }
   const s = read(id);
-  if (cmd === "tick") return refresh(s, !s.serverOnly || Date.now() - s.scannedAt >= 60000);
+  if (cmd === "tick") return refresh(s, s.registryKey !== registryKey());
   if (cmd === "refresh") return refresh(s, true);
   if (cmd === "query") {
     if (!freshSelection(s)) return {};
@@ -449,17 +428,46 @@ const main = async (): Promise<Action | void> => {
     return {};
   }
   if (cmd === "menu") return menu(s, value);
-  if (cmd === "terminal" || cmd === "finder") {
+  if (cmd === "terminal" || cmd === "finder" || cmd === "editor") {
     const project = s.projects.find((p) => p.id === value);
     if (!project) throw new Error("Select a project.");
     assertScope(project.path, roots());
     if (cmd === "finder") return { open: { type: "file", src: project.path } };
+    if (cmd === "editor") {
+      await openEditor({ str }, project.path);
+      return {};
+    }
     await openTerminal({ str }, { cwd: project.path });
     return {};
   }
+  if (cmd === "add-project" || (cmd === "open" && !s.view.project && !(value || s.view.selected)))
+    return {
+      opendialog: {
+        canchoosefiles: false,
+        canchoosefolders: true,
+        prompt: "Add Project",
+        setvariable: "project_folder",
+        action: script(["add-project-folder", s.id], true),
+      },
+    };
+  if (cmd === "add-project-folder") {
+    const entry = await addProject(process.env.project_folder || "");
+    s.view.selected = entry.id;
+    save(s);
+    return refresh(s, true);
+  }
+  if (cmd === "remove-project") {
+    const project = s.projects.find((p) => p.id === value);
+    if (!project) throw new Error("Select a project.");
+    await removeProject(project.id, project.path);
+    if (s.view.project === project.id) backLevel(s);
+    save(s);
+    return refresh(s, true);
+  }
   if (cmd === "open" && !s.view.project) {
     enterProject(s, value || s.view.selected);
-    return render(s, true);
+    save(s);
+    return merge(update({ root: { components: components("") } }, true), await refresh(s, true));
   }
   if (cmd === "stop") {
     const task = readTask(value);
@@ -468,38 +476,11 @@ const main = async (): Promise<Action | void> => {
     return refresh(read(id), false);
   }
   if (cmd === "add-custom") {
-    if (!s.view.project)
-      return {
-        opendialog: {
-          canchoosefiles: false,
-          canchoosefolders: true,
-          prompt: "Choose Project",
-          message: "Choose a project inside a watched folder to add its server command.",
-          setvariable: "server_folder",
-          action: script(["server-folder", s.id], true),
-        },
-      };
-    delete s.editProject;
-    save(s);
-    return editor(s);
-  }
-  if (cmd === "server-folder") {
-    const path = realpathSync(process.env.server_folder || "");
-    const allowed = roots();
-    assertScope(path, allowed);
-    const root = allowed.find((r) => within(path, r))!;
-    s.editProject = (await loadProject(path, root, customScripts(), settings().python)) || {
-      id: digest(path).slice(0, 24),
-      name: basename(path),
-      path,
-      root,
-      scripts: [],
-    };
-    save(s);
+    projectFor(s);
     return editor(s);
   }
   if (cmd === "save-custom") {
-    const project = s.view.project ? projectFor(s) : s.editProject;
+    const project = projectFor(s);
     if (!project) throw new Error("Choose a project folder first.");
     assertScope(project.path, roots());
     await locked(async () => {
@@ -512,7 +493,6 @@ const main = async (): Promise<Action | void> => {
         process.env.command_name || "",
         process.env.command_text || "",
         process.env.command_url || "",
-        true,
       );
       if (value && tasks().some((t) => t.project.path === project.path && t.script.id === value && active(t)))
         throw new Error("Stop this command before editing it.");
@@ -520,7 +500,6 @@ const main = async (): Promise<Action | void> => {
       saveCustom(all);
     });
     const latest = read(id);
-    delete latest.editProject;
     if (!latest.view.project) latest.view.selected = project.id;
     save(latest);
     return merge({ sheet: { close: "commandEditor" } }, await refresh(latest, true));
@@ -591,7 +570,7 @@ const main = async (): Promise<Action | void> => {
     await start(project, selected);
     return merge({ sheet: { close: "review" } }, await refresh(read(id), false));
   }
-  throw new Error("Unknown Projects Server command.");
+  throw new Error("Unknown Project command.");
 };
 {
   try {

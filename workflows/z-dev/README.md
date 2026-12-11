@@ -1,6 +1,6 @@
 # Dev launcher for Alfred 6
 
-Search and open independently installed Projects Server, Dev Servers, System Monitor, Bluetooth,
+Search and open independently installed Project, Dev Servers, System Monitor, Bluetooth,
 Wi-Fi, Dev Cache Cleaner, Dev Utils and LeetCode from one menu.
 
 ![Dev launcher with its independent tools](assets/launcher.png)
@@ -8,7 +8,7 @@ Wi-Fi, Dev Cache Cleaner, Dev Utils and LeetCode from one menu.
 ## Requirements
 
 macOS, Alfred 6 with Powerpack, and Node.js 22+ or Bun. Install the individual tools separately.
-System Monitor needs version 0.2.0+; Projects Server needs 0.1.0+. These tools are separate from Swiss.
+System Monitor needs version 0.2.0+; Project needs 0.2.0+. These tools are separate from Swiss.
 
 ## Open and actions
 
@@ -17,8 +17,7 @@ keyword. **Back** returns from a tool to Dev with its previous search and select
 to Alfred search. **⌘K** offers Open Tool, Copy Default Shortcut, Refresh Installed Tools and
 Download Workflows.
 
-Choose **Projects Server** to discover nested projects and run JavaScript, Python and custom
-scripts; choose **Dev Servers** to inspect servers that are already running.
+Choose **Project** for your manually added projects, servers, scripts, terminal and editor; choose **Dev Servers** to inspect servers that are already running.
 
 ## Safety and privacy
 

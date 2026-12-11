@@ -14,4 +14,4 @@ writeFileSync(join(root, "info.plist"), JSON.stringify(profileInfo(infoPlist)));
 execFileSync("/usr/bin/plutil", ["-convert", "xml1", join(root, "info.plist")]);
 for (const name of ["icon", "KEYWORD", "UI"])
   copyFileSync(join(root, "../assets/icon.png"), join(root, `${name}.png`));
-console.log("Generated native Projects Server UI, metadata and icons");
+console.log("Generated native Project UI, metadata and icons");

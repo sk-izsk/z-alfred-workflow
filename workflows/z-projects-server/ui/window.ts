@@ -2,14 +2,14 @@ import { dashboard, type Json } from "../../../shared/dashboard.ts";
 const ui = dashboard({
   bundle: "com.izsk.projects-server",
   cli: "projectsserver",
-  title: "Projects Server",
-  placeholder: "Search server projects…",
-  primary: "View Servers  ↩",
+  title: "Project",
+  placeholder: "Search projects…",
+  primary: "View Scripts  ↩",
 });
 const initial = JSON.stringify(ui.window).replaceAll("swiss_return", "dev_return");
 export const toolWindow = JSON.parse(initial);
 // Sheet fields reach scripts as environment variables; command text never travels through argv.
-for (const key of ["command_name", "command_text", "command_url", "server_folder"])
+for (const key of ["command_name", "command_text", "command_url", "project_folder"])
   toolWindow.variablesconfig[key] = { default: "", scriptenv: true };
 export const components = (query = ""): Json[] => {
   const values = structuredClone(ui.components(query));

@@ -1,10 +1,9 @@
 import { createHash } from "node:crypto";
 import { closeSync, existsSync, openSync, readFileSync, readSync, realpathSync, statSync } from "node:fs";
 import { readdir } from "node:fs/promises";
-import { basename, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { homedir } from "node:os";
+import { basename, isAbsolute, join, relative, sep } from "node:path";
 import { topicHashes } from "./search.ts";
-import { packageServer, pythonServer, serverCommand, serverProjects } from "./server-detection.ts";
+import { packageServer, pythonServer, serverCommand } from "./server-detection.ts";
 
 export type Script = {
   id: string;
@@ -33,38 +32,10 @@ export const within = (folder: string, root: string): boolean => {
   const rel = relative(root, folder);
   return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
 };
-export const folders = (text: string): string[] => [
-  ...new Set(
-    text
-      .split(/\r?\n/)
-      .map((p) => p.trim())
-      .filter(Boolean)
-      .map((p) => {
-        const expanded = p.replace(/^~(?=\/|$)/, homedir());
-        if (!isAbsolute(expanded) || expanded.includes("\0"))
-          throw new Error("Use absolute watched folder paths, one per line.");
-        return resolve(expanded);
-      }),
-  ),
-];
-export const canonicalRoots = (paths: string[]): { roots: string[]; warnings: string[] } => {
-  const roots: string[] = [],
-    warnings: string[] = [];
-  for (const path of paths) {
-    try {
-      if (!statSync(path).isDirectory()) throw new Error("not a folder");
-      const actual = realpathSync(path);
-      if (!roots.includes(actual)) roots.push(actual);
-    } catch {
-      warnings.push(`Unavailable watched folder: ${path}`);
-    }
-  }
-  return { roots, warnings };
-};
 export const assertScope = (path: string, roots: string[]): void => {
   const current = realpathSync(path);
-  if (current !== path || !roots.some((r) => within(current, r)))
-    throw new Error("Project moved or is outside the watched folders. Refresh or update Configuration.");
+  if (current !== path || !roots.includes(current))
+    throw new Error("Project moved or is outside your saved projects. Add it again.");
 };
 const fileText = (path: string, project: string): string => {
   const actual = realpathSync(path),
@@ -336,68 +307,6 @@ export const loadProject = async (
     topics: readme ? readmeTopics(join(path, readme), path) : [],
   };
 };
-const skip = new Set([
-  "node_modules",
-  "vendor",
-  "dist",
-  "build",
-  "coverage",
-  "target",
-  "__pycache__",
-  "venv",
-  "env",
-  "site-packages",
-  "Pods",
-]);
-export const discover = async (
-  paths: string[],
-  depth: number,
-  custom: CustomScripts = {},
-  python = "python3",
-): Promise<Discovery> => {
-  const { roots, warnings } = canonicalRoots(paths),
-    projects: Project[] = [],
-    visited = new Set<string>();
-  let count = 0,
-    limited = false;
-  const visit = async (path: string, root: string, level: number, ancestor: boolean): Promise<void> => {
-    if (visited.has(path)) return;
-    if (++count > 10000) {
-      limited = true;
-      return;
-    }
-    visited.add(path);
-    let project: Project | null = null;
-    try {
-      project = await loadProject(path, root, custom, python, !ancestor);
-      if (project) projects.push(project);
-    } catch (error) {
-      warnings.push(`${path}: ${error instanceof Error ? error.message : String(error)}`);
-    }
-    if (level >= depth) return;
-    try {
-      const children = await readdir(path, { withFileTypes: true });
-      for (const child of children) {
-        if (child.isDirectory() && !child.name.startsWith(".") && !skip.has(child.name))
-          await visit(join(path, child.name), root, level + 1, ancestor || !!project);
-      }
-    } catch {
-      warnings.push(`Cannot read folder: ${path}`);
-    }
-  };
-  // Narrow roots first so an overlapping root does not lose its own configured discovery depth.
-  for (const root of roots.toSorted((a, b) => b.length - a.length)) await visit(root, root, 0, false);
-  if (limited)
-    warnings.push(
-      "Discovery stopped at 10,000 folders. Narrow the watched folders or reduce Discovery depth.",
-    );
-  return {
-    projects: serverProjects(projects).toSorted(
-      (a, b) => a.name.localeCompare(b.name) || a.path.localeCompare(b.path),
-    ),
-    warnings,
-  };
-};
 export const validateScript = async (
   before: Project,
   selected: Script,
@@ -410,7 +319,5 @@ export const validateScript = async (
   const found = current?.scripts.find((s) => s.id === selected.id);
   if (!found || found.revision !== selected.revision || found.command !== selected.command)
     throw new Error("Script changed or was removed. Refresh and review it again.");
-  if (!serverProjects([{ ...before, scripts: [found] }]).length)
-    throw new Error("This command does not start a server. Refresh the project list.");
   return found;
 };

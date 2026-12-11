@@ -1,5 +1,3 @@
-import type { Project } from "./projects.ts";
-
 /** Recognise foreground server commands, not merely the presence of a web dependency. */
 export const serverCommand = (value: string): boolean => {
   const command = value
@@ -67,10 +65,3 @@ export const pythonServer = (
       : `${interpreter} -m flask --app ${quote(target)} run`;
   }
 };
-export const serverProjects = (projects: Project[]): Project[] =>
-  projects.flatMap((p) => {
-    const scripts = p.scripts.filter(
-      (s) => s.server === true || (s.server === undefined && (!!s.url || serverCommand(s.command))),
-    );
-    return scripts.length ? [{ ...p, scripts }] : [];
-  });

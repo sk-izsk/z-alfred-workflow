@@ -33,12 +33,12 @@ export const tools: Tool[] = [
   },
   {
     id: "projects-server",
-    name: "Projects Server",
-    description: "Discover projects and run JavaScript, Python and custom scripts",
+    name: "Project",
+    description: "Your saved projects, scripts, servers, terminal and editor",
     bundle: "com.izsk.projects-server",
     trigger: "open",
-    minimum: "0.1.0",
-    keyword: "projects-server",
+    minimum: "0.2.0",
+    keyword: "project",
   },
   {
     id: "bluetooth",

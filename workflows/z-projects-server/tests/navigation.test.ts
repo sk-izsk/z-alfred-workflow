@@ -1,3 +1,4 @@
+import { addProject } from "../src/registry.ts";
 import { expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from "node:fs";
@@ -25,10 +26,16 @@ const isolated = async (
     JSON.parse(
       execFileSync(process.execPath, [join(import.meta.dir, "../src/main.ts"), ...args], {
         encoding: "utf8",
-        env: { ...process.env, watch_folders: root, ...extra },
+        env: {
+          ...process.env,
+          alfred_workflow_data: join(root, "data"),
+          alfred_workflow_cache: join(root, "cache"),
+          ...extra,
+        },
       }),
     );
   try {
+    await addProject(root);
     await body(root, cli);
   } finally {
     if (prior.data === undefined) delete process.env.alfred_workflow_data;
@@ -53,7 +60,7 @@ test("Dev launch and Back preserve every navigation level, query and selected pr
     s.view.selected = s.projects[0]!.id;
     save(s);
     const opened = cli(["open", s.id, s.projects[0]!.id]);
-    expect(opened.update.ids.items.data.src).toHaveLength(1);
+    expect(opened.update.ids.items.data.src).toHaveLength(2);
     expect(read(s.id).view.query).toBe("");
     const review = cli(["open", s.id, "package:dev"]);
     const ids = collectIDs(review);
@@ -137,23 +144,21 @@ test("native row bindings exist, IDs are unique, every sheet field has an enviro
     expect(JSON.stringify(toolWindow)).not.toContain("swiss_return");
   }));
 
-test("Add Server can register an undetected project from the root, but rejects folders outside watched scope", async () =>
+test("Add Project chooses a folder and only explicitly added projects appear", async () =>
   isolated(async (root, cli) => {
     const s = create("", "");
     const actions = cli(["menu", s.id]);
-    expect(actions.popupmenu.menu.some((item: { text: string }) => item.text === "Add Server…")).toBe(true);
-    const dialog = cli(["add-custom", s.id]);
+    expect(actions.popupmenu.menu.some((item: { text: string }) => item.text === "Add Project…")).toBe(true);
+    const dialog = cli(["add-project", s.id]);
     expect(dialog.opendialog.canchoosefolders).toBe(true);
-    expect(dialog.opendialog.canchoosefiles).toBe(false);
-    const outside = cli(["server-folder", s.id], { server_folder: "/private/tmp" });
-    expect(outside.update.ids.statusLabel.text).toContain("outside");
-    const editor = cli(["server-folder", s.id], { server_folder: root });
-    expect(collectIDs(editor)).toContain("commandEditorBack");
-    const saved = cli(["save-custom", s.id], {
-      command_name: "Local server",
-      command_text: "./start-local-server",
-    });
-    expect(saved.update.ids.items.data.src).toHaveLength(1);
-    expect(customScripts()[root]![0]!.server).toBe(true);
-    expect(read(s.id).editProject).toBeUndefined();
+    mkdirSync(join(root, "nested"));
+    writeFileSync(join(root, "nested/package.json"), '{"scripts":{"dev":"vite"}}');
+    const initial = cli(["refresh", s.id]);
+    expect(initial.update.ids.items.data.src).toHaveLength(1);
+    const added = cli(["add-project-folder", s.id], { project_folder: join(root, "nested") });
+    expect(added.update.ids.items.data.src).toHaveLength(2);
+    const entry = read(s.id).projects.find((p) => p.path === join(root, "nested"))!;
+    cli(["remove-project", s.id, entry.id]);
+    expect(read(s.id).projects).toHaveLength(1);
+    expect((await loadProject(join(root, "nested"), join(root, "nested")))!.scripts).toHaveLength(1);
   }));

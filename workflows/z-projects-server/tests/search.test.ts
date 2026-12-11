@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from "node:fs";
 import { searchProjects, searchScripts, topicHashes } from "../src/search.ts";
-import { discover, type Project } from "../src/projects.ts";
+import { loadProject, type Project } from "../src/projects.ts";
 const project = (name: string, extra: Partial<Project> = {}): Project => ({
   id: name,
   name,
@@ -70,7 +70,7 @@ test("natural language combines type, topic and running status; project search n
     ),
   ).toHaveLength(1);
 });
-test("discovery indexes bounded local documentation and descriptions without retaining README contents", async () => {
+test("saved project metadata indexes bounded local documentation and descriptions without retaining README contents", async () => {
   const root = realpathSync(mkdtempSync("/tmp/projects-topic-search-"));
   try {
     mkdirSync(`${root}/Media`);
@@ -91,7 +91,12 @@ test("discovery indexes bounded local documentation and descriptions without ret
       `${root}/Notes/README.md`,
       "# Notes\nThis tool generates transcripts from YouTube clips.\nFICTIONAL_SECRET_VALUE\n",
     );
-    const found = await discover([root], 2);
+    const found = {
+      projects: [
+        (await loadProject(`${root}/Media`, `${root}/Media`))!,
+        (await loadProject(`${root}/Notes`, `${root}/Notes`))!,
+      ],
+    };
     expect(searchProjects(found.projects, "youtube")).toHaveLength(2);
     expect(searchProjects(found.projects, "show python projects based on youtube")[0]!.name).toBe("Notes");
     expect(searchProjects(found.projects, "youtube web")[0]!.name).toBe("Media");

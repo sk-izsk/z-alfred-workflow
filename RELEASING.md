@@ -26,7 +26,7 @@ Versions belong to individual workflows. Use these tag names in this repository:
 | `workflows/z-mole` | `z-mole/vX.Y.Z` | `Mole.alfredworkflow` |
 | `workflows/z-dev` | `z-dev/vX.Y.Z` | `Dev.alfredworkflow` |
 | `workflows/z-dev-servers` | `z-dev-servers/vX.Y.Z` | `Dev Servers.alfredworkflow` |
-| `workflows/z-projects-server` | `z-projects-server/vX.Y.Z` | `Projects Server.alfredworkflow` |
+| `workflows/z-projects-server` | `z-projects-server/vX.Y.Z` | `Project.alfredworkflow` |
 | `workflows/z-bluetooth` | `z-bluetooth/vX.Y.Z` | `Bluetooth.alfredworkflow` |
 | `workflows/z-wifi` | `z-wifi/vX.Y.Z` | `Wi-Fi.alfredworkflow` |
 | `workflows/z-dev-cache-cleaner` | `z-dev-cache-cleaner/vX.Y.Z` | `Dev Cache Cleaner.alfredworkflow` |

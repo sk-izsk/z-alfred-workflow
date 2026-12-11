@@ -10,24 +10,23 @@ export type State = {
   returnTo: string;
   view: View;
   parent?: View;
-  editProject?: Project;
   projects: Project[];
   tasks: Task[];
   warnings: string[];
   browser: Record<string, string[]>;
   scannedAt: number;
-  serverOnly?: boolean;
+  registryKey?: string;
   requestAt?: number;
   selectedAt?: number;
 };
 const file = (id: string): string => {
-  if (!/^[a-f0-9-]{36}$/.test(id)) throw new Error("Reopen Projects Server.");
+  if (!/^[a-f0-9-]{36}$/.test(id)) throw new Error("Reopen Project.");
   return join(cacheDir(), `window-${id}.json`);
 };
 export const save = (s: State): void => writeJson(file(s.id), s);
 export const read = (id: string): State => {
   const s = readJson<State | null>(file(id), null);
-  if (!s || Date.now() - s.at > 86400000) throw new Error("Reopen Projects Server.");
+  if (!s || Date.now() - s.at > 86400000) throw new Error("Reopen Project.");
   return s;
 };
 export const create = (query: string, returnTo: string): State => {

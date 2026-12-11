@@ -154,7 +154,7 @@ const system: StopAPI = {
 /** One snapshot, then a second identity check immediately before signalling a private process group. */
 export const guardedStop = async (task: Task, roots: string[], api: StopAPI = system): Promise<void> => {
   if (!active(task) || !task.process || task.process.pid <= 1 || task.process.group !== task.process.pid)
-    throw new Error("Only a running task started by Projects Server can be stopped.");
+    throw new Error("Only a running task started by Project can be stopped.");
   api.scope(task.project.path, roots);
   const identity = task.process;
   const current = (await api.table()).find((p) => p.pid === identity.pid);

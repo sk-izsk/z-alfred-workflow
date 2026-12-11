@@ -64,11 +64,11 @@
 	<key>createdby</key>
 	<string>izsk</string>
 	<key>description</key>
-	<string>Find projects with runnable servers, then start, stop or open them</string>
+	<string>Your saved projects, server and script commands, terminal and editor shortcuts</string>
 	<key>disabled</key>
 	<false/>
 	<key>name</key>
-	<string>Projects Server</string>
+	<string>Project</string>
 	<key>objects</key>
 	<array>
 		<dict>
@@ -79,9 +79,9 @@
 				<key>keyword</key>
 				<string>{var:kw_main}</string>
 				<key>subtext</key>
-				<string>Find projects with runnable servers, then start, stop or open them</string>
+				<string>Your saved projects, server and script commands, terminal and editor shortcuts</string>
 				<key>text</key>
-				<string>Projects Server</string>
+				<string>Project</string>
 				<key>withspace</key>
 				<true/>
 			</dict>
@@ -162,7 +162,7 @@
 		</dict>
 	</array>
 	<key>readme</key>
-	<string>Show only projects with a runnable server. Start, stop, restart and open project servers in your selected terminal. Configure Watched parent folders (one per line). Nothing runs until you review and launch it. Command-K offers start, stop, restart, browser and Add Server actions. Back (Hyper+B) returns one level or to Dev. Built with help from AI tools.</string>
+	<string>Add project folders to your saved list, then run their servers and other scripts. Command-K offers Add/Remove Project, Open in Terminal, Open in Editor and Workflow Settings. Choose your terminal and editor in Settings. Back returns one level or to Dev. Built with help from AI tools.</string>
 	<key>uidata</key>
 	<dict>
 		<key>KEYWORD</key>
@@ -207,56 +207,20 @@
 			<key>config</key>
 			<dict>
 				<key>default</key>
-				<string>projects-server</string>
+				<string>project</string>
 				<key>placeholder</key>
-				<string>projects-server</string>
+				<string>project</string>
 				<key>required</key>
 				<false/>
 			</dict>
 			<key>description</key>
-			<string>Open Projects Server.</string>
+			<string>Open your saved projects.</string>
 			<key>label</key>
 			<string>Keyword</string>
 			<key>type</key>
 			<string>textfield</string>
 			<key>variable</key>
 			<string>kw_main</string>
-		</dict>
-		<dict>
-			<key>config</key>
-			<dict>
-				<key>default</key>
-				<string>~/Projects</string>
-				<key>required</key>
-				<false/>
-			</dict>
-			<key>description</key>
-			<string>One absolute folder path per line (~ is supported). Projects are discovered recursively on open and Refresh. Nothing runs automatically.</string>
-			<key>label</key>
-			<string>Watched parent folders</string>
-			<key>type</key>
-			<string>textarea</string>
-			<key>variable</key>
-			<string>watch_folders</string>
-		</dict>
-		<dict>
-			<key>config</key>
-			<dict>
-				<key>default</key>
-				<string>6</string>
-				<key>placeholder</key>
-				<string>6</string>
-				<key>required</key>
-				<false/>
-			</dict>
-			<key>description</key>
-			<string>Nested folder levels to inspect (0–12). Dependencies, hidden folders and build output are skipped.</string>
-			<key>label</key>
-			<string>Discovery depth</string>
-			<key>type</key>
-			<string>textfield</string>
-			<key>variable</key>
-			<string>scan_depth</string>
 		</dict>
 		<dict>
 			<key>config</key>
@@ -478,6 +442,81 @@
 			<key>config</key>
 			<dict>
 				<key>default</key>
+				<string>Visual Studio Code</string>
+				<key>pairs</key>
+				<array>
+					<array>
+						<string>VS Code</string>
+						<string>Visual Studio Code</string>
+					</array>
+					<array>
+						<string>Visual Studio Code - Insiders</string>
+						<string>Visual Studio Code - Insiders</string>
+					</array>
+					<array>
+						<string>Cursor</string>
+						<string>Cursor</string>
+					</array>
+					<array>
+						<string>Windsurf</string>
+						<string>Windsurf</string>
+					</array>
+					<array>
+						<string>Zed</string>
+						<string>Zed</string>
+					</array>
+					<array>
+						<string>VSCodium</string>
+						<string>VSCodium</string>
+					</array>
+					<array>
+						<string>Sublime Text</string>
+						<string>Sublime Text</string>
+					</array>
+					<array>
+						<string>Nova</string>
+						<string>Nova</string>
+					</array>
+					<array>
+						<string>BBEdit</string>
+						<string>BBEdit</string>
+					</array>
+					<array>
+						<string>Custom app…</string>
+						<string>custom</string>
+					</array>
+				</array>
+			</dict>
+			<key>description</key>
+			<string>Used by Open in Editor. Install the selected app separately.</string>
+			<key>label</key>
+			<string>Code editor</string>
+			<key>type</key>
+			<string>popupbutton</string>
+			<key>variable</key>
+			<string>editor_app</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string></string>
+				<key>required</key>
+				<false/>
+			</dict>
+			<key>description</key>
+			<string>App name or absolute .app path, used when Custom app is selected.</string>
+			<key>label</key>
+			<string>Custom code editor</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>editor_custom</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
 				<string>5</string>
 				<key>placeholder</key>
 				<string>5</string>
@@ -485,7 +524,7 @@
 				<false/>
 			</dict>
 			<key>description</key>
-			<string>Refresh task status only while this window is open; range 2–60 seconds. Project discovery runs on open and Refresh.</string>
+			<string>Refresh task status only while this window is open; range 2–60 seconds. Project scripts reload on open and Refresh.</string>
 			<key>label</key>
 			<string>Refresh interval (seconds)</string>
 			<key>type</key>
@@ -559,7 +598,7 @@
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>0.1.1</string>
+	<string>0.2.0</string>
 	<key>webaddress</key>
 	<string>https://github.com/sk-izsk/z-alfred-workflow/tree/dev/workflows/z-projects-server</string>
 </dict>

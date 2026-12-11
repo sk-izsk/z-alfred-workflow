@@ -39,13 +39,13 @@
       "default": "",
       "scriptenv": true
     },
-    "server_folder": {
+    "project_folder": {
       "default": "",
       "scriptenv": true
     }
   },
   "window": {
-    "title": "Projects Server",
+    "title": "Project",
     "size": {
       "width": 780,
       "height": 540
@@ -139,7 +139,7 @@
         {
           "id": "statusLabel",
           "type": "label",
-          "text": "Loading Projects Server…",
+          "text": "Loading Project…",
           "constraints": {
             "region": "centre",
             "position": "centre"

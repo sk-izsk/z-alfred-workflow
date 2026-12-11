@@ -1,38 +1,25 @@
 # Validation
 
-Run `bun run check` and `bun run package` here, then the repository README configuration checker
-and the Alfred UI skill's `check_ui.py` against `workflow/`.
+Run `bun run check` and `bun run package`, then the README configuration checker and Alfred UI checker.
 
-Tests use temporary projects and workflow data. Task creation, process inspection and signalling
-are stubbed. CLI tests exercise discovery, JSON output, temporary custom-command preferences and
-guards that reject execution before opening a terminal. No real scripts or servers run or stop.
+Tests use temporary saved lists, fixture projects and task state. Process creation/signals and editor
+launches are stubbed. They never run a real project command, open a real editor, access Keychain, or
+modify real project data.
 
-Coverage: only runnable server projects/commands are listed; build/test/lint/worker/library
-projects are excluded; FastAPI/Flask/Streamlit launch plans; manual server registration inside
-watched-folder scope; nested/overlapping/multiple roots; newly added projects; excluded directories/symlinks;
-malformed metadata isolation; package scripts; Python entries/virtualenv/Django; custom commands;
-topic/phrase/type/status search, typo tolerance and private README indexing;
-changed source/manager and scope guards; concurrent/expired/canceled/replayed launches; process
-identity revalidation; no force kill; failure codes; live listener ownership; Dev return tokens;
-search/selection restoration; sheet Back/Escape; custom edit/remove revision guards; field
-environment declarations and native row IDs.
+Coverage includes adding/deduplicating folders; only saved projects appearing; keeping projects with
+no scripts; removing a list entry while preserving its files; changed-target/running-task guards;
+protecting corrupt saved lists; all package/Python/shell commands appearing; server classification;
+changed-script and unregistered-folder launch guards; process identity/scope revalidation; duplicate,
+canceled and expired launches; listener ownership; literal editor arguments and editor settings;
+local topic search; and Dev/Back/search/selection navigation with native sheets.
 
-Manual checks in Alfred:
+Manual checks:
 
-1. Use disposable example projects. Open from Dev, filter projects/scripts and use Back to confirm
-   the previous search and selection are restored.
-2. Run a harmless command. Verify pending, running and completed/failed states. Run a second
-   command/project; confirm a duplicate is rejected.
-3. With no real work running, use a disposable web server. Verify Browser appears after its
-   listener exists, Stop affects only that task, and Restart waits for exit.
-4. Add/edit/remove a custom command and URL; Back/Escape cancel sheets. Add another project and
-   Refresh. Change/add/remove watched parent folders in Configuration.
-5. Verify compact Hyper+B, custom modifiers, clamped width, focus, Actions and sheets in embedded
-   and separate windows.
+1. Open `project` inside Alfred. Add a disposable folder, enter it, search scripts and use Back.
+2. Check ⌘K offers Open in your terminal and Open in your editor. Change both apps in Settings.
+3. Use a disposable script/server to check run, stop, restart and browser controls. Keep unrelated
+   work out of this manual check. Terminal permissions depend on the selected app.
+4. Remove the saved project and confirm its files remain. Check Back/Escape close sheets.
 
-Terminal automation permissions and runtime behaviour depend on installed project tooling and
-the selected terminal; those user-specific setups require an on-screen check.
-
-Verified in this session: native project list rendered inside Alfred with fictional data; the
-Alfred UI checker and plist lint pass. A disposable printf command completed with exit code 0
-through the process supervisor. No real project server was started or stopped.
+The UI retains the standard shared width and configurable Hyper+B. Test both embedded and separate
+presentation when changing the layout. Screenshots contain fictional data only.
