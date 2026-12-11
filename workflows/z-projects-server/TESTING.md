@@ -45,3 +45,14 @@ Manual verification used a disposable pseudo-terminal and the normal task runner
 path. Node v25.6.1 executed a script and wrote its marker with exit code 0. The installed Next.js
 v16.4.6 CLI also completed its read-only version command with exit code 0. No application server
 was started and no Node installation or application files were changed.
+
+## Shell environment regression
+
+The terminal loads the interactive login environment once. The task shell inherits it with
+startup files disabled, so it cannot reset PATH. A fixture uses private startup files and a fake
+Bun executable: the old non-interactive or repeated-login paths reproduce exit 127; the production
+terminal/task shell flags execute the fixture successfully.
+
+Manual validation used Alfred → Ghostty → bun run dev → bare node and Next.js commands, with no
+PATH exports or absolute runtime paths added to the test. Node v25.6.1 and Next.js v16.4.6 both
+resolved and completed with exit code 0. Only version commands ran; no application server started.

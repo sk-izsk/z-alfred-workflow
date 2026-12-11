@@ -8,6 +8,9 @@ export const taskSpawnOptions = (cwd: string): SpawnOptions => ({
   stdio: ["pipe", "pipe", "pipe", "pipe"],
 });
 
+/** The terminal has already loaded the user's environment. Do not reset it with another login. */
+export const taskShellArgs = (): string[] => ["-f"];
+
 /** Forward ordinary input without lending the detached group the terminal device itself. */
 export const bridgeInput = (source: Readable, destination: Writable): (() => void) => {
   const onError = (): void => {

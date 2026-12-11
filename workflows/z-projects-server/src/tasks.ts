@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
 import type { Writable } from "node:stream";
-import { bridgeInput, taskSpawnOptions } from "./task-input.ts";
+import { bridgeInput, taskSpawnOptions, taskShellArgs } from "./task-input.ts";
 import { closeSync, mkdirSync, openSync, readdirSync, statSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -270,7 +270,7 @@ export const startProcess = async (
 }> => {
   // fd 0 carries the shell program; fd 3 is a separate pipe for the command's input.
   // Never attach /dev/tty to a detached child: it belongs to the parent's session.
-  const child = spawn("/bin/zsh", ["-l"], taskSpawnOptions(task.project.path));
+  const child = spawn("/bin/zsh", taskShellArgs(), taskSpawnOptions(task.project.path));
   const input = child.stdio[3] as Writable;
   let disconnectInput: (() => void) | undefined;
   child.once("exit", () => disconnectInput?.());
@@ -327,13 +327,15 @@ export const startProcess = async (
 export const taskLabel = (task?: Task): string =>
   !task
     ? "Ready"
-    : task.error
-      ? task.error
-      : task.status === "completed"
-        ? "Completed"
-        : task.status === "failed"
-          ? `Failed${task.code === undefined ? "" : ` (${task.code})`}`
-          : task.status.charAt(0).toUpperCase() + task.status.slice(1);
+    : task.status === "failed" && task.code === 127
+      ? "Command not found (127)"
+      : task.error
+        ? task.error
+        : task.status === "completed"
+          ? "Completed"
+          : task.status === "failed"
+            ? `Failed${task.code === undefined ? "" : ` (${task.code})`}`
+            : task.status.charAt(0).toUpperCase() + task.status.slice(1);
 
 export const parseListeners = (text: string): { pid: number; port: number }[] => {
   let pid = 0;

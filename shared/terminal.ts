@@ -85,18 +85,18 @@ export const terminalPlan = (
   }
   if (app === "Ghostty") {
     const script =
-      'on run argv\ntell application "Ghostty"\nset config to new surface configuration\nset command of config to "/bin/zsh -lc " & quoted form of (item 1 of argv)\nif item 2 of argv is not "" then set initial working directory of config to item 2 of argv\nnew window with configuration config\nactivate\nend tell\nend run';
+      'on run argv\ntell application "Ghostty"\nset config to new surface configuration\nset command of config to "/bin/zsh -lic " & quoted form of (item 1 of argv)\nif item 2 of argv is not "" then set initial working directory of config to item 2 of argv\nnew window with configuration config\nactivate\nend tell\nend run';
     return { file: "/usr/bin/osascript", args: ["-e", script, interactive, cwd] };
   }
   if (["kitty", "WezTerm", "Alacritty"].includes(app)) {
     const args =
       app === "WezTerm"
-        ? ["start", ...(cwd ? ["--cwd", cwd] : []), "--", "/bin/zsh", "-lc", interactive]
+        ? ["start", ...(cwd ? ["--cwd", cwd] : []), "--", "/bin/zsh", "-lic", interactive]
         : [
             ...(cwd ? [app === "kitty" ? "--directory" : "--working-directory", cwd] : []),
             "-e",
             "/bin/zsh",
-            "-lc",
+            "-lic",
             interactive,
           ];
     return { file: "/usr/bin/open", args: ["-na", app, "--args", ...args] };

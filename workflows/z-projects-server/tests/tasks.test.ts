@@ -12,6 +12,7 @@ import {
   readTask,
   refreshTasks,
   active,
+  taskLabel,
   outputURLs,
   browserURLs,
   parseListeners,
@@ -195,4 +196,8 @@ test("browser actions need a live listener from this task; unrelated ports and e
   ).toEqual(["http://localhost:8000/", "http://[::1]:9000/"]);
   expect(parseListeners("p4322\nn*:8000\nn[::1]:8000\nn*:99999")).toEqual([{ pid: 4322, port: 8000 }]);
   expect(parseTable(" 4321 4321 Wed Nov 25 11:22:33 2026 /bin/zsh -l")).toEqual([identity]);
+});
+
+test("exit 127 has an explicit command-not-found label", () => {
+  expect(taskLabel({ ...task(), status: "failed", code: 127 })).toBe("Command not found (127)");
 });
