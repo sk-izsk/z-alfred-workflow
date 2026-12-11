@@ -1,0 +1,509 @@
+{
+  "bundleid": "com.izsk.theme",
+  "variablesconfig": {
+    "initial_query": {
+      "src": "args[0]",
+      "default": "",
+      "scriptenv": true
+    },
+    "theme_session": {
+      "default": "",
+      "scriptenv": true
+    },
+    "back_shortcut": {
+      "src": "variable",
+      "default": "⌃⌥⇧⌘B"
+    },
+    "actions_shortcut": {
+      "src": "variable",
+      "default": "⌘K",
+      "scriptenv": true
+    },
+    "alfred_preferences": {
+      "src": "variable",
+      "scriptenv": true
+    },
+    "alfred_preferences_localhash": {
+      "src": "variable",
+      "scriptenv": true
+    },
+    "alfred_theme": {
+      "src": "variable",
+      "scriptenv": true
+    },
+    "back_label": {
+      "default": "Hyper+B"
+    },
+    "actions_label": {
+      "default": "⌘K"
+    }
+  },
+  "window": {
+    "title": "Theme Browser",
+    "size": {
+      "width": 780,
+      "height": 540
+    },
+    "minsize": {
+      "width": 560,
+      "height": 400
+    },
+    "root": {
+      "id": "root",
+      "type": "view",
+      "layout": "border",
+      "spacing": 8,
+      "events": [
+        {
+          "triggers": "launched",
+          "action": [
+            {
+              "type": "script",
+              "src": "../bin/theme",
+              "args": [
+                "ui-profile",
+                "back"
+              ],
+              "async": false
+            },
+            {
+              "type": "script",
+              "src": "../bin/theme",
+              "args": [
+                "load",
+                "{var:theme_session}",
+                "{var:initial_query}"
+              ],
+              "async": true
+            }
+          ]
+        },
+        {
+          "triggers": "quit",
+          "action": {
+            "type": "script",
+            "src": "../bin/theme",
+            "args": [
+              "quit",
+              "{var:theme_session}"
+            ],
+            "async": true
+          }
+        }
+      ],
+      "shortcuts": [
+        {
+          "shortcut": "↑",
+          "action": {
+            "type": "function",
+            "src": "items",
+            "args": "selectprevious"
+          }
+        },
+        {
+          "shortcut": "↓",
+          "action": {
+            "type": "function",
+            "src": "items",
+            "args": "selectnext"
+          }
+        },
+        {
+          "shortcut": "{var:actions_shortcut}",
+          "action": {
+            "type": "script",
+            "src": "../bin/theme",
+            "args": [
+              "menu",
+              "{var:theme_session}",
+              "{value:query.text}"
+            ],
+            "async": true
+          }
+        },
+        {
+          "shortcut": "⌘R",
+          "action": {
+            "type": "script",
+            "src": "../bin/theme",
+            "args": [
+              "refresh",
+              "{var:theme_session}",
+              "{value:query.text}"
+            ],
+            "async": true
+          }
+        },
+        {
+          "shortcut": "⎋",
+          "action": {
+            "type": "script",
+            "src": "../bin/theme",
+            "args": [
+              "back",
+              "{var:theme_session}"
+            ],
+            "async": true
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": "view",
+          "layout": "border",
+          "padding": 16,
+          "constraints": {
+            "region": "top"
+          },
+          "components": [
+            {
+              "id": "query",
+              "type": "textfield",
+              "text": "{var:initial_query}",
+              "placeholder": "Search installed themes…",
+              "font": {
+                "size": 23
+              },
+              "background": null,
+              "bordered": false,
+              "focus": true,
+              "constraints": {
+                "region": "centre"
+              },
+              "events": [
+                {
+                  "triggers": "changed",
+                  "action": {
+                    "type": "function",
+                    "src": "items",
+                    "args": "filterdata"
+                  }
+                },
+                {
+                  "triggers": "actioned",
+                  "action": {
+                    "type": "script",
+                    "src": "../bin/theme",
+                    "args": [
+                      "apply",
+                      "{var:theme_session}",
+                      "{value:items.selected.uid}"
+                    ],
+                    "async": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "view",
+          "layout": "border",
+          "spacing": 12,
+          "padding": 8,
+          "constraints": {
+            "region": "centre"
+          },
+          "components": [
+            {
+              "id": "items",
+              "type": "dataview",
+              "padding": 4,
+              "spacing": 3,
+              "constraints": {
+                "region": "left",
+                "size": {
+                  "width": 235
+                }
+              },
+              "placeholder": "Loading installed themes…",
+              "data": {
+                "type": "basic",
+                "src": []
+              },
+              "events": [
+                {
+                  "triggers": "changed",
+                  "action": {
+                    "type": "script",
+                    "src": "../bin/theme",
+                    "args": [
+                      "select",
+                      "{var:theme_session}",
+                      "{value:self.selected.uid}"
+                    ],
+                    "async": true
+                  }
+                },
+                {
+                  "triggers": "actioned",
+                  "action": {
+                    "type": "script",
+                    "src": "../bin/theme",
+                    "args": [
+                      "apply",
+                      "{var:theme_session}",
+                      "{value:self.selected.uid}"
+                    ],
+                    "async": true
+                  }
+                }
+              ],
+              "cell": {
+                "height": 58,
+                "init": {
+                  "row.background": null,
+                  "rowTitle.colour": "labelColor",
+                  "rowDescription.colour": "secondaryLabelColor"
+                },
+                "selected": {
+                  "row.background": "alfredSelectedResultBackgroundColor",
+                  "rowTitle.colour": "alfredSelectedResultTextColor",
+                  "rowDescription.colour": "alfredSelectedResultTextColor"
+                },
+                "root": {
+                  "id": "row",
+                  "type": "view",
+                  "layout": "border",
+                  "spacing": 6,
+                  "padding": 9,
+                  "cornerradius": 8,
+                  "components": [
+                    {
+                      "id": "rowTitle",
+                      "type": "label",
+                      "text": "",
+                      "font": {
+                        "size": 14,
+                        "weight": "medium"
+                      },
+                      "linebreak": "truncatetail",
+                      "constraints": {
+                        "region": "top"
+                      }
+                    },
+                    {
+                      "id": "rowDescription",
+                      "type": "label",
+                      "text": "",
+                      "font": {
+                        "size": 11
+                      },
+                      "linebreak": "truncatetail",
+                      "constraints": {
+                        "region": "bottom"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "preview",
+              "type": "view",
+              "layout": "inline",
+              "direction": "vertical",
+              "spacing": 16,
+              "padding": 18,
+              "background": "#252830",
+              "cornerradius": 16,
+              "constraints": {
+                "region": "centre"
+              },
+              "components": [
+                {
+                  "type": "label",
+                  "text": "Select a theme",
+                  "colour": "#FFFFFF",
+                  "font": {
+                    "size": 23
+                  },
+                  "linebreak": "truncatetail"
+                },
+                {
+                  "type": "label",
+                  "text": "Find something",
+                  "colour": "#FFFFFF",
+                  "font": {
+                    "size": 20
+                  },
+                  "linebreak": "truncatetail"
+                },
+                {
+                  "type": "view",
+                  "layout": "inline",
+                  "direction": "vertical",
+                  "spacing": 5,
+                  "padding": 12,
+                  "background": "#4263AA",
+                  "cornerradius": 8,
+                  "components": [
+                    {
+                      "type": "label",
+                      "text": "Workflow Keywords",
+                      "colour": "#FFFFFF",
+                      "font": {
+                        "size": 14
+                      },
+                      "linebreak": "truncatetail"
+                    },
+                    {
+                      "type": "label",
+                      "text": "Find your installed commands",
+                      "colour": "#FFFFFF",
+                      "font": {
+                        "size": 11
+                      },
+                      "linebreak": "truncatetail"
+                    }
+                  ]
+                },
+                {
+                  "type": "label",
+                  "text": "World Clock",
+                  "colour": "#FFFFFF",
+                  "font": {
+                    "size": 14
+                  },
+                  "linebreak": "truncatetail"
+                },
+                {
+                  "type": "label",
+                  "text": "Compare your favourite time zones",
+                  "colour": "#CCCCCC",
+                  "font": {
+                    "size": 11
+                  },
+                  "linebreak": "truncatetail"
+                },
+                {
+                  "type": "label",
+                  "text": "Sound",
+                  "colour": "#FFFFFF",
+                  "font": {
+                    "size": 14
+                  },
+                  "linebreak": "truncatetail"
+                },
+                {
+                  "type": "label",
+                  "text": "Choose an output device",
+                  "colour": "#CCCCCC",
+                  "font": {
+                    "size": 11
+                  },
+                  "linebreak": "truncatetail"
+                },
+                {
+                  "type": "label",
+                  "text": "Native colour sample · theme fonts appear in Alfred search",
+                  "colour": "#CCCCCC",
+                  "font": {
+                    "size": 10
+                  },
+                  "linebreak": "truncatetail"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "view",
+          "layout": "border",
+          "padding": 12,
+          "spacing": 8,
+          "constraints": {
+            "region": "bottom"
+          },
+          "components": [
+            {
+              "id": "statusLabel",
+              "type": "label",
+              "text": "Arrow keys preview · Return keeps the theme",
+              "font": {
+                "size": 11
+              },
+              "linebreak": "truncatetail",
+              "constraints": {
+                "region": "centre"
+              }
+            },
+            {
+              "type": "view",
+              "layout": "inline",
+              "spacing": 10,
+              "constraints": {
+                "region": "right"
+              },
+              "components": [
+                {
+                  "id": "back",
+                  "type": "button",
+                  "text": "Back  {var:back_label}",
+                  "bordered": false,
+                  "shortcut": "{var:back_shortcut}",
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "script",
+                        "src": "../bin/theme",
+                        "args": [
+                          "back",
+                          "{var:theme_session}"
+                        ],
+                        "async": true
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "applyButton",
+                  "type": "button",
+                  "text": "Apply  ↩",
+                  "bordered": false,
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "script",
+                        "src": "../bin/theme",
+                        "args": [
+                          "apply",
+                          "{var:theme_session}",
+                          "{value:items.selected.uid}"
+                        ],
+                        "async": true
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "actionsButton",
+                  "type": "button",
+                  "text": "Actions  {var:actions_label}",
+                  "bordered": false,
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "script",
+                        "src": "../bin/theme",
+                        "args": [
+                          "menu",
+                          "{var:theme_session}",
+                          "{value:query.text}"
+                        ],
+                        "async": true
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

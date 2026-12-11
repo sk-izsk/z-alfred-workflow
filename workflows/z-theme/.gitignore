@@ -1,0 +1,6 @@
+node_modules/
+dist/
+workflow/theme.alfredui/theme.mjs
+workflow/prefs.plist
+.DS_Store
+.omc/
