@@ -1,6 +1,6 @@
 # Projects Server for Alfred 6
 
-Discover nested projects and run their JavaScript, Python and custom scripts from one native window.
+Find projects with a runnable server, then start, stop or open them inside Alfred.
 
 ![Projects Server showing example projects](assets/screenshots/projects.png)
 
@@ -38,55 +38,49 @@ YouTube, and names/descriptions tolerate small typos. Queries can include `runni
 project metadata rather than asking an online AI service to infer a project's purpose.
 README topics are stored as word hashes; full README text is not copied into the discovery cache.
 
-## Projects and scripts
+## Server projects
 
-Select a project and press **Return** to see its commands:
+The list shows only projects with an identifiable server command. Select a project to see its
+servers. Build, test, lint, migration and worker commands are hidden, along with projects that
+have no server. Merely depending on a web framework does not put a project in the list.
 
-- All `package.json` scripts, using pnpm, Yarn, Bun or npm according to the project's lockfile.
-- Python files at the project root and in `scripts/` or `bin/`, excluding root test, setup and
-  `__…` files. Uses `.venv/bin/python` when present, otherwise **Python executable**.
-- Literal `module:function` entries in `[project.scripts]` and `[tool.poetry.scripts]` in
-  `pyproject.toml`. Complex TOML entries and task plugins need a custom command. Modules and
-  dependencies must already be importable in the selected environment; `src/` layouts generally
-  need an existing editable installation.
-- A **Django server** command for `manage.py`.
-- Shell `.sh` files at the project root and in `scripts/` or `bin/`, run with Bash.
+Detection covers common web commands such as Vite, Next, Astro, Flask, Django, uvicorn and
+Streamlit, plus JavaScript entry points that start a listener and Python Flask/FastAPI apps.
+Python uses an existing `.venv/bin/python` first, otherwise **Python executable**.
+Detection reads files without executing them; unusual launchers may need one manual entry.
 
-Package manifests, Python markers/entry files, standalone script folders, Git roots and
-`.projects-server.json` identify projects. Nested packages are listed independently; ordinary
-Python submodules inside a discovered project do not become separate projects.
+If a server is missing, choose **Actions → Add Server…**, select its project folder, and enter
+its name and start command (plus an optional localhost URL). This also works from the main list
+when the project was not detected. The folder must be inside a watched parent. Nothing runs
+until you review and start the server. Saved entries can be edited or removed after stopping.
 
-Use **Add Custom Command…** for anything else: Flask, uvicorn, task runners, arguments, another
-runtime or an explicit URL. Enter a name, command and optional localhost URL. Commands are saved
-locally in the workflow's private data folder without modifying the project. Stop a custom
-command before editing or removing it.
-
-For portable commands, optionally add `.projects-server.json` at the project root:
+Optionally keep a portable server definition in `.projects-server.json` at the project root:
 
 ```json
 {
   "name": "Example API",
   "scripts": {
     "API": { "command": ".venv/bin/python -m uvicorn app:app --reload", "url": "http://localhost:8000/docs" },
-    "Worker": ".venv/bin/python worker.py",
-    "Tests": ".venv/bin/python -m unittest"
+    "Custom server": { "command": "./start-local", "server": true }
   }
 }
 ```
 
+Use `server: true` for an unrecognised server launcher, or `server: false` to hide an entry.
+
 ## Actions
 
-- **Return** on a stopped script opens its command review; **Run Script** launches it in your
-  configured terminal. Output stays visible there. Different scripts/projects can run together.
-- **⌘K** offers Run, Stop, Restart, Copy Command, custom-command controls, Open Terminal, Finder,
+- **Return** on a stopped server opens its command review; **Start Server** launches it in your
+  configured terminal. Output stays visible there. Different project servers can run together.
+- **⌘K** offers Start, Stop, Restart, Open in Browser, Add Server, Open Terminal, Finder,
   Refresh and Workflow Configuration, as applicable.
 - Web tasks offer **Open in Browser** after their listener exists. Local URLs printed by the task
   are detected; common web commands can also use their listening ports. Set a custom URL for
   HTTPS, a specific route or an unrecognised server. Multiple live URLs appear in a menu.
   Browser actions recheck that the listener belongs to this task. Discovery sends no HTTP requests.
-- **Stop Script** sends SIGTERM to the verified process group. **Restart Script…** reviews the
+- **Stop Server** sends SIGTERM to the verified process group. **Restart Server…** reviews the
   command, waits for that group to exit, then starts a new task. Pending launches can be canceled.
-- **Back** (Hyper+B by default) closes sheets, returns from scripts to the project list with its
+- **Back** (Hyper+B by default) closes sheets, returns from servers to the project list with its
   search/selection restored, then returns to Dev when opened there, or Alfred search otherwise.
 
 ## Safety and privacy

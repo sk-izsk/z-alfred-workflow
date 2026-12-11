@@ -53,7 +53,7 @@ test("Dev launch and Back preserve every navigation level, query and selected pr
     s.view.selected = s.projects[0]!.id;
     save(s);
     const opened = cli(["open", s.id, s.projects[0]!.id]);
-    expect(opened.update.ids.items.data.src).toHaveLength(2);
+    expect(opened.update.ids.items.data.src).toHaveLength(1);
     expect(read(s.id).view.query).toBe("");
     const review = cli(["open", s.id, "package:dev"]);
     const ids = collectIDs(review);
@@ -135,4 +135,25 @@ test("native row bindings exist, IDs are unique, every sheet field has an enviro
     expect(toolWindow.variablesconfig.command_text.scriptenv).toBe(true);
     expect(toolWindow.variablesconfig.projectsserver_session.scriptenv).toBe(true);
     expect(JSON.stringify(toolWindow)).not.toContain("swiss_return");
+  }));
+
+test("Add Server can register an undetected project from the root, but rejects folders outside watched scope", async () =>
+  isolated(async (root, cli) => {
+    const s = create("", "");
+    const actions = cli(["menu", s.id]);
+    expect(actions.popupmenu.menu.some((item: { text: string }) => item.text === "Add Server…")).toBe(true);
+    const dialog = cli(["add-custom", s.id]);
+    expect(dialog.opendialog.canchoosefolders).toBe(true);
+    expect(dialog.opendialog.canchoosefiles).toBe(false);
+    const outside = cli(["server-folder", s.id], { server_folder: "/private/tmp" });
+    expect(outside.update.ids.statusLabel.text).toContain("outside");
+    const editor = cli(["server-folder", s.id], { server_folder: root });
+    expect(collectIDs(editor)).toContain("commandEditorBack");
+    const saved = cli(["save-custom", s.id], {
+      command_name: "Local server",
+      command_text: "./start-local-server",
+    });
+    expect(saved.update.ids.items.data.src).toHaveLength(1);
+    expect(customScripts()[root]![0]!.server).toBe(true);
+    expect(read(s.id).editProject).toBeUndefined();
   }));

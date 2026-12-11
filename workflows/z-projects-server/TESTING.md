@@ -7,7 +7,9 @@ Tests use temporary projects and workflow data. Task creation, process inspectio
 are stubbed. CLI tests exercise discovery, JSON output, temporary custom-command preferences and
 guards that reject execution before opening a terminal. No real scripts or servers run or stop.
 
-Coverage: nested/overlapping/multiple roots; newly added projects; excluded directories/symlinks;
+Coverage: only runnable server projects/commands are listed; build/test/lint/worker/library
+projects are excluded; FastAPI/Flask/Streamlit launch plans; manual server registration inside
+watched-folder scope; nested/overlapping/multiple roots; newly added projects; excluded directories/symlinks;
 malformed metadata isolation; package scripts; Python entries/virtualenv/Django; custom commands;
 topic/phrase/type/status search, typo tolerance and private README indexing;
 changed source/manager and scope guards; concurrent/expired/canceled/replayed launches; process

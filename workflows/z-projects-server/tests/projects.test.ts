@@ -18,7 +18,7 @@ const put = (path: string, content: string) => {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, content);
 };
-test("discovers overlapping roots, nested JS projects, Python scripts and shell commands without executing any", async () => {
+test("discovers only nested server projects and hides build, test, worker and shell maintenance commands", async () => {
   const root = fixture();
   try {
     put(
@@ -28,7 +28,7 @@ test("discovers overlapping roots, nested JS projects, Python scripts and shell 
     put(join(root, "web/pnpm-lock.yaml"), "");
     put(join(root, "web/packages/docs/package.json"), JSON.stringify({ scripts: { dev: "astro dev" } }));
     put(join(root, "api/pyproject.toml"), '[project.scripts]\nworker = "sample.worker:main"\n');
-    put(join(root, "api/main.py"), 'raise Exception("must never execute")');
+    put(join(root, "api/main.py"), "from flask import Flask\napp = Flask(__name__)\napp.run()");
     put(join(root, "api/scripts/seed.py"), 'raise Exception("must never execute")');
     put(join(root, "api/scripts/check.sh"), "exit 1");
     put(join(root, "api/pkg/module.py"), 'raise Exception("must never execute")');
@@ -39,21 +39,9 @@ test("discovers overlapping roots, nested JS projects, Python scripts and shell 
     expect(found.warnings).toEqual([]);
     expect(found.projects).toHaveLength(3);
     const web = found.projects.find((p) => p.name === "Sample Web")!;
-    expect(web.scripts.map((s) => s.command)).toEqual([
-      "pnpm run 'dev'",
-      "pnpm run 'test'",
-      "pnpm run 'build'",
-    ]);
+    expect(web.scripts.map((s) => s.command)).toEqual(["pnpm run 'dev'"]);
     const api = found.projects.find((p) => p.name === "api")!;
-    expect(api.scripts.map((s) => s.id)).toEqual([
-      "python:main.py",
-      "entry:worker",
-      "file:scripts/check.sh",
-      "file:scripts/seed.py",
-    ]);
-    expect(api.scripts.find((s) => s.id === "entry:worker")!.command).toContain(
-      'importlib.import_module("sample.worker")',
-    );
+    expect(api.scripts.map((s) => s.id)).toEqual(["python:main.py"]);
     put(join(root, "later/package.json"), '{"scripts":{"dev":"next dev"}}');
     expect((await discover([root], 6)).projects).toHaveLength(4);
   } finally {

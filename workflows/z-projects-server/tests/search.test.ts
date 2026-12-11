@@ -85,6 +85,7 @@ test("discovery indexes bounded local documentation and descriptions without ret
       }),
     );
     mkdirSync(`${root}/Notes`);
+    writeFileSync(`${root}/Notes/main.py`, "from fastapi import FastAPI\napp = FastAPI()\n");
     writeFileSync(`${root}/Notes/pyproject.toml`, '[project]\ndescription = "Clip processing worker"\n');
     writeFileSync(
       `${root}/Notes/README.md`,

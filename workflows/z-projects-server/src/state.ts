@@ -10,11 +10,13 @@ export type State = {
   returnTo: string;
   view: View;
   parent?: View;
+  editProject?: Project;
   projects: Project[];
   tasks: Task[];
   warnings: string[];
   browser: Record<string, string[]>;
   scannedAt: number;
+  serverOnly?: boolean;
   requestAt?: number;
   selectedAt?: number;
 };

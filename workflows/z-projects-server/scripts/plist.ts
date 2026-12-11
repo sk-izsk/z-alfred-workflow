@@ -127,5 +127,5 @@ export const infoPlist = {
   ],
   variablesdontexport: [],
   readme:
-    "Discover nested projects and run their JavaScript, Python and custom scripts in your selected terminal. Configure Watched parent folders (one per line). Nothing runs until you review and launch it. Command-K offers run, stop, restart, browser and custom command actions. Back (Hyper+B) returns one level or to Dev. Built with help from AI tools.",
+    "Show only projects with a runnable server. Start, stop, restart and open project servers in your selected terminal. Configure Watched parent folders (one per line). Nothing runs until you review and launch it. Command-K offers start, stop, restart, browser and Add Server actions. Back (Hyper+B) returns one level or to Dev. Built with help from AI tools.",
 };

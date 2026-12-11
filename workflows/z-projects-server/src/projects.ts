@@ -4,6 +4,7 @@ import { readdir } from "node:fs/promises";
 import { basename, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { homedir } from "node:os";
 import { topicHashes } from "./search.ts";
+import { packageServer, pythonServer, serverCommand, serverProjects } from "./server-detection.ts";
 
 export type Script = {
   id: string;
@@ -12,6 +13,7 @@ export type Script = {
   kind: string;
   revision: string;
   url?: string;
+  server?: boolean;
 };
 export type Project = {
   id: string;
@@ -102,7 +104,7 @@ export const localURL = (value: string): string => {
   if (url.hostname === "0.0.0.0" || url.hostname === "[::]") url.hostname = "localhost";
   return url.href;
 };
-export const customScript = (id: string, name: string, command: string, url = ""): Script => {
+export const customScript = (id: string, name: string, command: string, url = "", server = false): Script => {
   name = name.trim();
   command = command.trim();
   if (!name || name.length > 100 || !command || command.length > 8000 || /[\0]/.test(name + command))
@@ -115,7 +117,8 @@ export const customScript = (id: string, name: string, command: string, url = ""
     name,
     command,
     kind: "Custom",
-    revision: digest(JSON.stringify([name, command, checkedURL])),
+    revision: digest(JSON.stringify([name, command, checkedURL, server])),
+    server: server || !!checkedURL || serverCommand(command),
     ...(checkedURL && { url: checkedURL }),
   };
 };
@@ -125,6 +128,7 @@ const script = (id: string, name: string, command: string, kind: string, source:
   command,
   kind,
   revision: digest(source + command),
+  server: serverCommand(command),
 });
 
 /** Only literal console-entry strings are recognised. Complex TOML remains untouched and can use a custom command. */
@@ -201,7 +205,16 @@ export const loadProject = async (
           : "npm";
     for (const [key, value] of Object.entries(pkg.scripts || {})) {
       if (typeof value === "string" && value.trim())
-        scripts.push(script(`package:${key}`, key, `${manager} run ${quote(key)}`, manager, source));
+        scripts.push({
+          ...script(`package:${key}`, key, `${manager} run ${quote(key)}`, manager, source),
+          server: packageServer(key, pkg.scripts, (file) => {
+            try {
+              return fileText(join(path, file), path);
+            } catch {
+              return "";
+            } // Missing/out-of-scope entry points cannot establish a runnable server.
+          }),
+        });
     }
   }
   if (hasPython) {
@@ -209,16 +222,20 @@ export const loadProject = async (
     if (files.has("manage.py")) keywords.push("Django", "web", "server");
     const venv = join(path, ".venv/bin/python");
     const interpreter = quote(existsSync(venv) ? venv : python);
-    for (const filename of pythonFiles)
-      scripts.push(
-        script(
+    for (const filename of pythonFiles) {
+      const source = fileText(join(path, filename), path);
+      const launch = pythonServer(filename, source, interpreter, quote);
+      scripts.push({
+        ...script(
           `python:${filename}`,
           filename,
-          `${interpreter} -u ${quote(filename)}`,
+          launch || `${interpreter} -u ${quote(filename)}`,
           "Python",
-          fileText(join(path, filename), path),
+          source,
         ),
-      );
+        server: !!launch,
+      });
+    }
     if (files.has("manage.py"))
       scripts.unshift(
         script(
@@ -257,22 +274,20 @@ export const loadProject = async (
       if (!child.isFile()) continue;
       const rel = sub ? `${sub}/${child.name}` : child.name;
       if (child.name.endsWith(".sh"))
-        scripts.push(
-          script(`file:${rel}`, rel, `/bin/bash ${quote(rel)}`, "Shell", fileText(join(path, rel), path)),
-        );
+        scripts.push({
+          ...script(`file:${rel}`, rel, `/bin/bash ${quote(rel)}`, "Shell", fileText(join(path, rel), path)),
+          server: serverCommand(fileText(join(path, rel), path)),
+        });
       if (sub && hasPython && child.name.endsWith(".py") && !child.name.startsWith("__")) {
         const interpreter = existsSync(join(path, ".venv/bin/python"))
           ? join(path, ".venv/bin/python")
           : python;
-        scripts.push(
-          script(
-            `file:${rel}`,
-            rel,
-            `${quote(interpreter)} -u ${quote(rel)}`,
-            "Python",
-            fileText(join(path, rel), path),
-          ),
-        );
+        const source = fileText(join(path, rel), path);
+        const launch = pythonServer(rel, source, quote(interpreter), quote);
+        scripts.push({
+          ...script(`file:${rel}`, rel, launch || `${quote(interpreter)} -u ${quote(rel)}`, "Python", source),
+          server: !!launch,
+        });
       }
     }
   }
@@ -286,15 +301,23 @@ export const loadProject = async (
       const spec =
         typeof value === "string"
           ? { command: value }
-          : (value as { command?: unknown; url?: unknown } | null);
+          : (value as { command?: unknown; url?: unknown; server?: unknown } | null);
       if (
         !spec ||
         typeof spec.command !== "string" ||
-        (spec.url !== undefined && typeof spec.url !== "string")
+        (spec.url !== undefined && typeof spec.url !== "string") ||
+        (spec.server !== undefined && typeof spec.server !== "boolean")
       )
         throw new Error("Invalid .projects-server.json script.");
       scripts.push({
-        ...customScript(`config:${key}`, key, spec.command, spec.url as string | undefined),
+        ...customScript(
+          `config:${key}`,
+          key,
+          spec.command,
+          spec.url as string | undefined,
+          spec.server === true,
+        ),
+        ...(spec.server === false && { server: false }),
         kind: "Project command",
       });
     }
@@ -369,7 +392,9 @@ export const discover = async (
       "Discovery stopped at 10,000 folders. Narrow the watched folders or reduce Discovery depth.",
     );
   return {
-    projects: projects.toSorted((a, b) => a.name.localeCompare(b.name) || a.path.localeCompare(b.path)),
+    projects: serverProjects(projects).toSorted(
+      (a, b) => a.name.localeCompare(b.name) || a.path.localeCompare(b.path),
+    ),
     warnings,
   };
 };
@@ -385,5 +410,7 @@ export const validateScript = async (
   const found = current?.scripts.find((s) => s.id === selected.id);
   if (!found || found.revision !== selected.revision || found.command !== selected.command)
     throw new Error("Script changed or was removed. Refresh and review it again.");
+  if (!serverProjects([{ ...before, scripts: [found] }]).length)
+    throw new Error("This command does not start a server. Refresh the project list.");
   return found;
 };

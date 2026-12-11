@@ -38,6 +38,10 @@
     "command_url": {
       "default": "",
       "scriptenv": true
+    },
+    "server_folder": {
+      "default": "",
+      "scriptenv": true
     }
   },
   "window": {
