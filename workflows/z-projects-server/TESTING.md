@@ -34,3 +34,14 @@ Verified in Alfred with fictional data: review and command forms, including visi
 messages, render on separate lines. An isolated Alfred → Ghostty → Project runner check executed
 a disposable Bun package script, wrote a temporary marker and completed with exit code 0. No real
 project script or server was started or stopped.
+
+## Detached input regression
+
+Detached task groups receive input through a pipe; they never inherit the parent session's
+terminal device. This avoids the macOS Node startup assertion in terminal initialisation.
+Stream tests check forwarding, broken-pipe cleanup, and keeping parent stdin open.
+
+Manual verification used a disposable pseudo-terminal and the normal task runner/package-script
+path. Node v25.6.1 executed a script and wrote its marker with exit code 0. The installed Next.js
+v16.4.6 CLI also completed its read-only version command with exit code 0. No application server
+was started and no Node installation or application files were changed.

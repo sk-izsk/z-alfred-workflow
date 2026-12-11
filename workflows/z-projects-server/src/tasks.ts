@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
+import type { Writable } from "node:stream";
+import { bridgeInput, taskSpawnOptions } from "./task-input.ts";
 import { closeSync, mkdirSync, openSync, readdirSync, statSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -266,24 +268,12 @@ export const startProcess = async (
   begin: () => void;
   cancel: () => void;
 }> => {
-  // Commands go over stdin, never in argv/ps. Preserve terminal input on a separate valid descriptor.
-  // Alfred/CLI launches may have stdin closed; mapping fd 0 directly then fails under Bun.
-  let input: number;
-  try {
-    input = openSync("/dev/tty", "r");
-  } catch {
-    input = openSync("/dev/null", "r");
-  } // No controlling terminal: noninteractive commands still work.
-  let child: ReturnType<typeof spawn>;
-  try {
-    child = spawn("/bin/zsh", ["-l"], {
-      cwd: task.project.path,
-      detached: true,
-      stdio: ["pipe", "pipe", "pipe", input],
-    });
-  } finally {
-    closeSync(input);
-  }
+  // fd 0 carries the shell program; fd 3 is a separate pipe for the command's input.
+  // Never attach /dev/tty to a detached child: it belongs to the parent's session.
+  const child = spawn("/bin/zsh", ["-l"], taskSpawnOptions(task.project.path));
+  const input = child.stdio[3] as Writable;
+  let disconnectInput: (() => void) | undefined;
+  child.once("exit", () => disconnectInput?.());
   const finished = new Promise<number | null>((resolve, reject) => {
     child.once("error", reject);
     child.once("close", resolve);
@@ -320,12 +310,13 @@ export const startProcess = async (
     await finished.catch(() => undefined); // The original inspection/spawn error is reported below.
     throw error;
   }
-  // Parse the entire block before restoring stdin, and keep the group leader until eval completes.
+  // Parse the entire block before switching fd 0 to the input pipe; retain the group leader.
   const body = `{\nset +m\nexec 0<&3\nexec 3<&-\neval ${quote(task.script.command)}\nprojects_server_exit=$?\nexit $projects_server_exit\n}\n`;
   return {
     identity,
     finished,
     begin: () => {
+      disconnectInput = bridgeInput(process.stdin, input);
       child.stdin!.end(body);
     },
     cancel: () => {
