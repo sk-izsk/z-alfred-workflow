@@ -23,3 +23,14 @@ Manual checks:
 
 The UI retains the standard shared width and configurable Hyper+B. Test both embedded and separate
 presentation when changing the layout. Screenshots contain fictional data only.
+
+## Sheet and Ghostty regression checks
+
+Run/restart/remove review sheets and command forms use vertical inline layout; stacked views
+overlay their children. Run actions stay asynchronous. Tests cover these contracts and Ghostty's
+native surface-configuration construction, including safe error-code reporting.
+
+Verified in Alfred with fictional data: review and command forms, including visible error
+messages, render on separate lines. An isolated Alfred → Ghostty → Project runner check executed
+a disposable Bun package script, wrote a temporary marker and completed with exit code 0. No real
+project script or server was started or stopped.

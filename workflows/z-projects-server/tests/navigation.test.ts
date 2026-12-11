@@ -66,6 +66,12 @@ test("Dev launch and Back preserve every navigation level, query and selected pr
     const ids = collectIDs(review);
     expect(ids).toContain("reviewBack");
     expect(ids).toContain("reviewEscape");
+    expect(review.sheet.root.components[0].layout).toBe("inline");
+    expect(review.sheet.root.components[0].direction).toBe("vertical");
+    const run = review.sheet.root.components[1].components.find((c: { text?: string }) =>
+      c.text?.startsWith("Run Script"),
+    );
+    expect(run.events[0].action.async).toBe(true);
     const restored = cli(["back", s.id]);
     expect(restored.update.ids.items.data.src).toHaveLength(1);
     expect(read(s.id).view).toEqual({ project: "", query: "Example", selected: s.projects[0]!.id });
@@ -84,6 +90,8 @@ test("custom command edits/removals reject stale revisions, do not change projec
     save(s);
     const edit = cli(["add-custom", s.id]);
     expect(collectIDs(edit)).toContain("commandEditorBack");
+    expect(edit.sheet.root.components[0].layout).toBe("inline");
+    expect(edit.sheet.root.components[0].direction).toBe("vertical");
     const command = 'printf "fixture only"';
     const result = cli(["save-custom", s.id], {
       command_name: "Example",

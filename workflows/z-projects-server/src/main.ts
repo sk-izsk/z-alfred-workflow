@@ -180,7 +180,8 @@ const button = (text: string, action: Action): Action => ({
 export const review = (s: State, selected: Script, mode: "run" | "restart" | "remove"): Action =>
   sheet("review", {
     type: "view",
-    layout: "stack",
+    layout: "inline",
+    direction: "vertical",
     padding: 18,
     spacing: 12,
     components: [
@@ -197,6 +198,7 @@ export const review = (s: State, selected: Script, mode: "run" | "restart" | "re
         selectable: true,
         font: { name: "Menlo", size: 12 },
         disableallsubstitutions: true,
+        background: null,
         constraints: { size: { width: 620, height: 110 } },
       },
       {
@@ -212,13 +214,16 @@ export const review = (s: State, selected: Script, mode: "run" | "restart" | "re
       { id: "reviewError", type: "label", text: "", colour: "systemRedColor", linebreak: "wordwrap" },
       button(
         mode === "remove" ? "Remove Command  ↩" : mode === "restart" ? "Restart  ↩" : "Run Script  ↩",
-        script([
-          mode === "remove" ? "remove-custom" : mode === "restart" ? "restart" : "run",
-          s.id,
-          selected.id,
-          selected.revision,
-          mode === "restart" ? taskFor(s.tasks, projectFor(s).path, selected.id)?.id || "" : "",
-        ]),
+        script(
+          [
+            mode === "remove" ? "remove-custom" : mode === "restart" ? "restart" : "run",
+            s.id,
+            selected.id,
+            selected.revision,
+            mode === "restart" ? taskFor(s.tasks, projectFor(s).path, selected.id)?.id || "" : "",
+          ],
+          true,
+        ),
       ),
     ],
   });
@@ -233,7 +238,8 @@ export const editor = (s: State, selected?: Script): Action => {
   };
   return sheet("commandEditor", {
     type: "view",
-    layout: "stack",
+    layout: "inline",
+    direction: "vertical",
     padding: 18,
     spacing: 10,
     components: [
@@ -253,6 +259,8 @@ export const editor = (s: State, selected?: Script): Action => {
       {
         id: "commandText",
         type: "textarea",
+        bordertype: "bezel",
+        textinsets: { horizontal: 6, vertical: 6 },
         text: selected?.command || "",
         editable: true,
         disableallsubstitutions: true,
@@ -293,7 +301,7 @@ const start = async (project: Project, selected: Script): Promise<void> => {
       const current = readTask(task.id);
       if (current.status === "pending") {
         current.status = "failed";
-        current.error = "Could not open the terminal.";
+        current.error = error instanceof Error ? error.message : "Could not open the terminal.";
         saveTask(current);
       }
     });
