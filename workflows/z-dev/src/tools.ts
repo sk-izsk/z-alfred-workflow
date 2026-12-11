@@ -32,6 +32,15 @@ export const tools: Tool[] = [
     keyword: "devservers",
   },
   {
+    id: "projects-server",
+    name: "Projects Server",
+    description: "Discover projects and run JavaScript, Python and custom scripts",
+    bundle: "com.izsk.projects-server",
+    trigger: "open",
+    minimum: "0.1.0",
+    keyword: "projects-server",
+  },
+  {
     id: "bluetooth",
     name: "Bluetooth",
     description: "Connect and disconnect Bluetooth devices",

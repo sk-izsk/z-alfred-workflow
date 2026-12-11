@@ -1,0 +1,138 @@
+import { expect, test } from "bun:test";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { create, save, read, enterProject, backLevel, saveCustom, customScripts } from "../src/state.ts";
+import { customScript, loadProject } from "../src/projects.ts";
+import { launchInput } from "../src/navigation.ts";
+import { components, toolWindow } from "../ui/window.ts";
+const collectIDs = (value: any, out: string[] = []): string[] => {
+  if (value && typeof value === "object") {
+    if (value.id) out.push(value.id);
+    for (const child of Object.values(value)) collectIDs(child, out);
+  }
+  return out;
+};
+const isolated = async (
+  body: (root: string, cli: (args: string[], extra?: Record<string, string>) => any) => Promise<void>,
+) => {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "projects-ui-")));
+  const prior = { data: process.env.alfred_workflow_data, cache: process.env.alfred_workflow_cache };
+  process.env.alfred_workflow_data = join(root, "data");
+  process.env.alfred_workflow_cache = join(root, "cache");
+  const cli = (args: string[], extra = {}) =>
+    JSON.parse(
+      execFileSync(process.execPath, [join(import.meta.dir, "../src/main.ts"), ...args], {
+        encoding: "utf8",
+        env: { ...process.env, watch_folders: root, ...extra },
+      }),
+    );
+  try {
+    await body(root, cli);
+  } finally {
+    if (prior.data === undefined) delete process.env.alfred_workflow_data;
+    else process.env.alfred_workflow_data = prior.data;
+    if (prior.cache === undefined) delete process.env.alfred_workflow_cache;
+    else process.env.alfred_workflow_cache = prior.cache;
+    rmSync(root, { recursive: true, force: true });
+  }
+};
+test("Dev launch and Back preserve every navigation level, query and selected project", async () =>
+  isolated(async (root, cli) => {
+    writeFileSync(
+      join(root, "package.json"),
+      '{"name":"Example","scripts":{"dev":"vite","test":"bun test"}}',
+    );
+    const token = "12345678-1234-1234-1234-123456789abc";
+    const envelope =
+      "dev:v1:" + Buffer.from(JSON.stringify({ returnTo: token, query: "Example" })).toString("base64url");
+    expect(launchInput(envelope)).toEqual({ returnTo: token, query: "Example" });
+    const s = create("Example", token);
+    s.projects = [(await loadProject(root, root))!];
+    s.view.selected = s.projects[0]!.id;
+    save(s);
+    const opened = cli(["open", s.id, s.projects[0]!.id]);
+    expect(opened.update.ids.items.data.src).toHaveLength(2);
+    expect(read(s.id).view.query).toBe("");
+    const review = cli(["open", s.id, "package:dev"]);
+    const ids = collectIDs(review);
+    expect(ids).toContain("reviewBack");
+    expect(ids).toContain("reviewEscape");
+    const restored = cli(["back", s.id]);
+    expect(restored.update.ids.items.data.src).toHaveLength(1);
+    expect(read(s.id).view).toEqual({ project: "", query: "Example", selected: s.projects[0]!.id });
+    expect(cli(["back", s.id]).finish.variables).toEqual({ projectsserver_out: "back", dev_return: token });
+    const direct = create("", "");
+    expect(backLevel(direct)).toBe(false);
+    expect(() => enterProject(direct, "unknown")).toThrow();
+  }));
+test("custom command edits/removals reject stale revisions, do not change project files, and never execute", async () =>
+  isolated(async (root, cli) => {
+    writeFileSync(join(root, "package.json"), "{}");
+    const s = create("", "");
+    const project = (await loadProject(root, root))!;
+    s.projects = [project];
+    enterProject(s, project.id);
+    save(s);
+    const edit = cli(["add-custom", s.id]);
+    expect(collectIDs(edit)).toContain("commandEditorBack");
+    const command = 'printf "fixture only"';
+    const result = cli(["save-custom", s.id], {
+      command_name: "Example",
+      command_text: command,
+      command_url: "http://localhost:8000",
+    });
+    expect(result.sheet.close).toBe("commandEditor");
+    const added = customScripts()[root]![0]!;
+    expect(added.command).toBe(command);
+    const rejected = cli(["save-custom", s.id, added.id, "stale"], {
+      command_name: "Changed",
+      command_text: "exit 99",
+    });
+    expect(rejected.update.ids.commandError.text).toContain("changed");
+    expect(customScripts()[root]![0]!.name).toBe("Example");
+    const refused = cli(["remove-custom", s.id, added.id, "stale"]);
+    expect(refused.update.ids.reviewError.text).toContain("changed");
+    const removed = cli(["remove-custom", s.id, added.id, added.revision]);
+    expect(removed.sheet.close).toBe("review");
+    expect(customScripts()[root]).toEqual([]);
+    expect((await loadProject(root, root))!.scripts).toEqual([]);
+    // A different project's command is never overwritten through an ID from this project.
+    const foreign = customScript("custom:foreign", "Foreign", "exit 2");
+    saveCustom({ [join(root, "other")]: [foreign] });
+    const changed = cli(["save-custom", s.id, foreign.id, foreign.revision], {
+      command_name: "Forged",
+      command_text: "exit 3",
+    });
+    expect(changed.update.ids.commandError.text).toContain("changed");
+    expect(customScripts()[join(root, "other")]).toEqual([foreign]);
+  }));
+test("reviewed scripts that changed on disk fail before a terminal can open", async () =>
+  isolated(async (root, cli) => {
+    const path = join(root, "package.json");
+    writeFileSync(path, '{"scripts":{"dev":"vite"}}');
+    const s = create("", ""),
+      project = (await loadProject(root, root))!,
+      selected = project.scripts[0]!;
+    s.projects = [project];
+    enterProject(s, project.id);
+    save(s);
+    writeFileSync(path, '{"scripts":{"dev":"changed"}}');
+    const refused = cli(["run", s.id, selected.id, selected.revision]);
+    expect(refused.update.ids.reviewError.text).toContain("changed");
+  }));
+test("native row bindings exist, IDs are unique, every sheet field has an environment source", async () =>
+  isolated(async (root, cli) => {
+    mkdirSync(join(root, "web"));
+    writeFileSync(join(root, "web/package.json"), '{"scripts":{"dev":"vite"}}');
+    const s = create("", ""),
+      action = cli(["refresh", s.id]);
+    const ids = collectIDs(components());
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const row of action.update.ids.items.data.src)
+      for (const key of Object.keys(row)) if (key.includes(".")) expect(ids).toContain(key.split(".")[0]!);
+    expect(toolWindow.variablesconfig.command_text.scriptenv).toBe(true);
+    expect(toolWindow.variablesconfig.projectsserver_session.scriptenv).toBe(true);
+    expect(JSON.stringify(toolWindow)).not.toContain("swiss_return");
+  }));
