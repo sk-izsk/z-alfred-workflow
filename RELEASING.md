@@ -20,6 +20,7 @@ Versions belong to individual workflows. Use these tag names in this repository:
 | `workflows/z-keywords` | `z-keywords/vX.Y.Z` | `Workflow Keywords.alfredworkflow` |
 | `workflows/z-theme` | `z-theme/vX.Y.Z` | `Theme Browser.alfredworkflow` |
 | `workflows/z-notion` | `z-notion/vX.Y.Z` | `Notion.alfredworkflow` |
+| `workflows/z-flix` | `z-flix/vX.Y.Z` | `Flix.alfredworkflow` |
 | `workflows/z-translate` | `z-translate/vX.Y.Z` | `Translate.alfredworkflow` |
 | `workflows/z-folder-navigator` | `z-folder-navigator/vX.Y.Z` | `Folder Navigator.alfredworkflow` |
 | `workflows/z-tag-manager` | `z-tag-manager/vX.Y.Z` | `Tag Manager.alfredworkflow` |
