@@ -22,7 +22,7 @@ source, documentation, assets and package configuration under `workflows/`.
 | [Theme Browser](workflows/z-theme) | Browse installed themes with temporary arrow-key previews, Apply and cancellation | Unreleased |
 | [Workflow Manager](workflows/z-workflow-manager) | Installed workflows, Gallery, updates and configuration | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-workflow-manager%2Fv0.1.1) |
 | [Notion](workflows/z-notion) | Search, preview and create pages and databases; quick capture, notes and text | [0.1.0](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-notion%2Fv0.1.0) |
-| [Flix](workflows/z-flix) | Movie and TV posters (based on Popped by Emilio Ayala), episodes and streams in IINA; Nuvio or Stremio account add-ons | Unreleased |
+| [Flix](workflows/z-flix) | Movie and TV posters (based on Popped by Emilio Ayala), episodes and streams in IINA; Nuvio or Stremio account add-ons | [2.0.0](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-flix%2Fv2.0.0) |
 | [Translate](workflows/z-translate) | Clipboard and text translation with native split panes | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-translate%2Fv0.1.1) |
 | [Folder Navigator](workflows/z-folder-navigator) | Find folders and browse files with complete Back history | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-folder-navigator%2Fv0.1.1) |
 | [Launchpad](workflows/z-launchpad) | App grid with swipe and scroll paging, drag-to-create folders, rename and delete | [0.1.0](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-launchpad%2Fv0.1.0) |
@@ -49,7 +49,7 @@ source, documentation, assets and package configuration under `workflows/`.
 | [Window Navigator](workflows/z-window-navigator) | Search and focus windows on all desktops, the active app or the current desktop | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-window-navigator%2Fv0.1.1) |
 | [World Clock](workflows/z-world-clock) | Offline timezones, starred locations and native analog grid | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-world-clock%2Fv0.1.1) |
 | [Swiss](workflows/z-swiss) | Search and open independent tools with return navigation | [0.5.0](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-swiss%2Fv0.5.0) |
-| [Weather](workflows/z-weather) | Saved cities, colorful conditions and detailed weather forecasts | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-weather%2Fv0.1.1) |
+| [Weather](workflows/z-weather) | Saved cities, colorful conditions and detailed weather forecasts | [0.1.2](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-weather%2Fv0.1.2) |
 | [Maps](workflows/z-map) | Routes and places on a live map: car, transit, bike, walk, stops, suggestions; open data, Google or HERE | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-map%2Fv0.1.1) |
 
 Download a `.alfredworkflow` asset and double-click it to install. These workflows require macOS,
