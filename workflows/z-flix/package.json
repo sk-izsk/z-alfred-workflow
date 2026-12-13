@@ -1,0 +1,13 @@
+{
+  "name": "alfred-flix",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Movie and series browser based on Popped by Emilio Ayala, with Nuvio and Stremio account add-ons",
+  "author": "Emilio Ayala; account add-ons by izsk",
+  "license": "SEE LICENSE IN README.md",
+  "scripts": {
+    "build": "python3 build.py dist/Flix.alfredworkflow",
+    "check": "python3 build.py dist/Flix.alfredworkflow && python3 test_workflow.py --offline --package dist/Flix.alfredworkflow",
+    "package": "python3 build.py dist/Flix.alfredworkflow"
+  }
+}

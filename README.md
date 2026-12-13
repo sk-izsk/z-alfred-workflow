@@ -22,6 +22,7 @@ source, documentation, assets and package configuration under `workflows/`.
 | [Theme Browser](workflows/z-theme) | Browse installed themes with temporary arrow-key previews, Apply and cancellation | Unreleased |
 | [Workflow Manager](workflows/z-workflow-manager) | Installed workflows, Gallery, updates and configuration | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-workflow-manager%2Fv0.1.1) |
 | [Notion](workflows/z-notion) | Search, preview and create pages and databases; quick capture, notes and text | [0.1.0](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-notion%2Fv0.1.0) |
+| [Flix](workflows/z-flix) | Movie and TV posters (based on Popped by Emilio Ayala), episodes and streams in IINA; Nuvio or Stremio account add-ons | Unreleased |
 | [Translate](workflows/z-translate) | Clipboard and text translation with native split panes | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-translate%2Fv0.1.1) |
 | [Folder Navigator](workflows/z-folder-navigator) | Find folders and browse files with complete Back history | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-folder-navigator%2Fv0.1.1) |
 | [Launchpad](workflows/z-launchpad) | App grid with swipe and scroll paging, drag-to-create folders, rename and delete | [0.1.0](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-launchpad%2Fv0.1.0) |

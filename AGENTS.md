@@ -20,6 +20,11 @@
 - Workflow command menus count as navigation levels: a list opened from a workflow menu returns
   to that menu, never directly to empty Alfred search.
 
+- Exception: `workflows/z-flix` is based on Emilio Ayala's Popped and keeps his design (Swift with a
+  Python build, its own window, zoom and keys). Don't convert it to Bun or the shared UI rules. Back (Hyper+B,
+  configurable) is shown in the poster grid's footer and above the sources, beside Popped's own chevron. Our
+  Nuvio/Stremio account features still follow the Keychain and testing rules.
+
 - Follow [UI_CONVENTIONS.md](UI_CONVENTIONS.md): standard width 780, screen-aware clamping,
   configurable Hyper modifiers and compact footer labels. Apply to current/new workflows now;
   keep existing and future workflows consistent, preserving user choices.
