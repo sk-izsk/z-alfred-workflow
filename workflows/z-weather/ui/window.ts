@@ -425,78 +425,64 @@ const detail = (s: State): Json[] => {
               type: "view",
               layout: "inline",
               direction: "vertical",
-              spacing: 9,
+              // The forecast panel takes the lower half, so the current conditions stay compact:
+              // icon beside the temperature, then one line each for the rest.
+              spacing: 5,
               constraints: { region: "centre", position: "centre" },
               components: [
-                icon("conditionIcon", hero.icon, hero.colour, 88),
-                label("temperature", hero.temperature, {
-                  font: { size: 64, weight: "ultralight" },
-                  textalign: "centre",
-                }),
+                {
+                  type: "view",
+                  layout: "inline",
+                  spacing: 10,
+                  components: [
+                    icon("conditionIcon", hero.icon, hero.colour, 46),
+                    label("temperature", hero.temperature, {
+                      font: { size: 46, weight: "ultralight" },
+                    }),
+                  ],
+                },
                 label("conditionDescription", hero.description, {
-                  font: { size: 23, weight: "medium" },
+                  font: { size: 17, weight: "medium" },
                   textalign: "centre",
                   linebreak: "truncatetail",
                   tooltip: hero.description,
                   constraints: { size: { width: 280 } },
                 }),
                 label("overviewCity", r.query, {
-                  font: { size: 17 },
+                  font: { size: 13 },
                   colour: "secondaryLabelColor",
                   textalign: "centre",
                   linebreak: "truncatetail",
                   tooltip: hero.title,
                   constraints: { size: { width: 280 } },
                 }),
-                label(
-                  "overviewRange",
-                  `H ${value(hero.day[s.imperial ? "maxtempF" : "maxtempC"], s.imperial ? "°F" : "°C")}    L ${value(hero.day[s.imperial ? "mintempF" : "mintempC"], s.imperial ? "°F" : "°C")}`,
-                  { font: { size: 16 }, textalign: "centre" },
-                ),
                 {
                   type: "view",
                   layout: "inline",
-                  spacing: 20,
+                  spacing: 6,
                   components: [
-                    {
-                      type: "view",
-                      layout: "inline",
-                      spacing: 6,
-                      components: [
-                        icon("overviewSunriseIcon", "sunrise.fill", "systemOrangeColor", 18),
-                        label("overviewSunrise", hero.day.astronomy?.[0]?.sunrise || "—", {
-                          font: { size: 13 },
-                        }),
-                      ],
-                    },
-                    {
-                      type: "view",
-                      layout: "inline",
-                      spacing: 6,
-                      components: [
-                        icon("overviewSunsetIcon", "sunset.fill", "systemOrangeColor", 18),
-                        label("overviewSunset", hero.day.astronomy?.[0]?.sunset || "—", {
-                          font: { size: 13 },
-                        }),
-                      ],
-                    },
+                    label(
+                      "overviewRange",
+                      `H ${value(hero.day[s.imperial ? "maxtempF" : "maxtempC"], s.imperial ? "°F" : "°C")}  L ${value(hero.day[s.imperial ? "mintempF" : "mintempC"], s.imperial ? "°F" : "°C")}`,
+                      { font: { size: 12 } },
+                    ),
+                    icon("overviewSunriseIcon", "sunrise.fill", "systemOrangeColor", 14),
+                    label("overviewSunrise", hero.day.astronomy?.[0]?.sunrise || "—", { font: { size: 12 } }),
+                    icon("overviewSunsetIcon", "sunset.fill", "systemOrangeColor", 14),
+                    label("overviewSunset", hero.day.astronomy?.[0]?.sunset || "—", { font: { size: 12 } }),
                   ],
                 },
-                label("overviewSunshine", `${value(hero.day.sunHour, "hours", 1)} of sunshine`, {
-                  font: { size: 12 },
-                  colour: "secondaryLabelColor",
-                  textalign: "centre",
-                }),
                 label(
                   "observed",
-                  hero.current
-                    ? `Observed ${r.current.observation_time || "—"} UTC · ${hero.day.date}`
-                    : `${hero.day.date} · Forecast at 12:00 local time`,
+                  `${value(hero.day.sunHour, "h", 1)} sun · ` +
+                    (hero.current
+                      ? `Observed ${r.current.observation_time || "—"} UTC`
+                      : `Forecast at 12:00 local time`),
                   {
                     font: { size: 11 },
                     colour: "secondaryLabelColor",
                     textalign: "centre",
-                    linebreak: "wordwrap",
+                    linebreak: "truncatetail",
                     constraints: { size: { width: 280 } },
                   },
                 ),
