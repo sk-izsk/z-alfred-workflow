@@ -42,6 +42,10 @@
     "project_folder": {
       "default": "",
       "scriptenv": true
+    },
+    "browser_file": {
+      "default": "",
+      "scriptenv": true
     }
   },
   "window": {

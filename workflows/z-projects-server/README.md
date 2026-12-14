@@ -31,17 +31,17 @@ URL for the selected project. Metadata reloads when you open a project or use **
 ## Actions and settings
 
 - **Return** on a command runs it immediately in your chosen terminal, without a confirmation sheet.
-- On a selected project, **⌘K → Run Server & Open in Default Browser** starts its detected server and
+- On a selected project, **⌘K → Run Server & Open in Browser** starts its detected server and
   opens the local website when its listening port is available. **Run Server** starts it without
   opening a browser. The workflow prefers an already running server, otherwise `dev`, `server`,
   `serve`, `start`, then `preview`. Open the script list to choose a different command.
-- **⌘K → Open in Default Browser** opens the selected project's live web server without restarting it.
+- **⌘K → Open in Browser** opens the selected project's live web server without restarting it.
   If several URLs are available, choose one from the menu. The same browser actions appear on server
   scripts. Run & Open reuses an already running task; it does not launch a duplicate server.
 - **⌘K → Open in Terminal / Open in Editor** opens the project folder in the selected apps.
 - **⌘K → Workflow Settings…** lets you choose the **Terminal application** and **Code editor**.
   VS Code is the default editor; other apps and a custom app are supported.
-- Running commands offer **Stop / Restart**, without an extra run/restart confirmation. A running web server offers **Open in Default Browser** once
+- Running commands offer **Stop / Restart**, without an extra run/restart confirmation. A running web server offers **Open in Browser** once
   its listener is available. Multiple projects and scripts can run together.
 - **Remove Project from List** removes the saved entry and leaves its files in place. Stop its
   running commands first.
@@ -50,6 +50,16 @@ URL for the selected project. Metadata reloads when you open a project or use **
 
 Search your saved projects by name or topic, such as `youtube` or `Python projects about YouTube`.
 Search uses local names, descriptions, keywords and README topics. Small typos are tolerated.
+
+## Browser preferences
+
+In **Workflow Settings → Browser application**, choose any installed browser `.app`. Leave it empty
+to use the macOS default. This applies to both **Open in Browser** and **Run Server & Open in Browser**.
+
+For a saved project, choose **⌘K → Browser for This Project…**. Pick an installed browser, use
+**Choose Another Browser…** to select a different `.app`, or select **System Default**. **Use Workflow
+Setting** clears the override so that project follows the main setting again. Project overrides apply
+only to that project and are saved locally. Action labels show the effective browser name.
 
 ## Safety and privacy
 
@@ -64,7 +74,7 @@ The saved list, custom commands and task state stay on this Mac. Output stays in
 is not saved by the workflow. README topics are hashed. Detected URLs retain only their localhost
 origin. Custom URLs may include paths, but not credentials, query strings or fragments. Keep secrets
 in your existing environment/secret manager rather than commands or URLs. Projects and apps must
-already be installed and configured. Browser actions use macOS's default browser and only validated
+already be installed and configured. Browser actions use your chosen browser and only validated
 localhost URLs belonging to a live task. Run & Open waits up to 60 seconds for a listening port;
 startup failures/timeouts appear in the terminal (and in the script's status tooltip/footer).
 No browser tab opens for an exited or replaced process.
@@ -84,6 +94,7 @@ Open the workflow in Alfred Preferences → **Configure Workflow**.
 | Custom terminal arguments (JSON) | `["-e","/bin/zsh","-lc","{command}"]` | JSON argument array. {command} is the command plus an interactive shell; {cwd} is the working folder. No shell interpolation is applied to the argument array. |
 | Code editor | VS Code | Used by Open in Editor. Install the selected app separately. |
 | Custom code editor | — | App name or absolute .app path, used when Custom app is selected. |
+| Browser application | — | Choose any installed browser .app for server URLs. Leave empty for the macOS default. Override individual projects with Actions → Browser for This Project. |
 | Refresh interval (seconds) | `5` | Refresh task status only while this window is open; range 2–60 seconds. Project scripts reload on open and Refresh. |
 | Actions shortcut | `⌘K` | Open actions. |
 | Node.js executable | — | Optional absolute executable path. |

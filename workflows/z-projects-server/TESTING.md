@@ -69,3 +69,13 @@ server selection, source/scope changes, duplicate task reuse, replaced processes
 non-web commands, disappeared listeners, remote URLs and timeouts. Package-script server flags are
 respected even when `bun run dev` hides the framework name. Back/search/selection restoration and
 custom-command sheets retain their existing checks.
+
+
+## Browser preferences
+
+Browser tests stub application inspection and launching. They cover global/project precedence,
+explicit system-default overrides, clearing an override, independent persisted project choices,
+stale/wrong targets, missing/non-browser apps, literal application paths and unlisted browsers.
+Every server-opening action shares the same browser opener, including the background Run & Open
+worker. Installed-browser discovery uses Launch Services and filters for declared HTTP(S) and HTML-document handlers;
+the native application picker remains available if discovery is unavailable.

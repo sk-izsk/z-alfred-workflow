@@ -517,6 +517,27 @@
 			<key>config</key>
 			<dict>
 				<key>default</key>
+				<string></string>
+				<key>filtermode</key>
+				<integer>2</integer>
+				<key>placeholder</key>
+				<string>System default browser</string>
+				<key>required</key>
+				<false/>
+			</dict>
+			<key>description</key>
+			<string>Choose any installed browser .app for server URLs. Leave empty for the macOS default. Override individual projects with Actions → Browser for This Project.</string>
+			<key>label</key>
+			<string>Browser application</string>
+			<key>type</key>
+			<string>filepicker</string>
+			<key>variable</key>
+			<string>browser_app</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
 				<string>5</string>
 				<key>placeholder</key>
 				<string>5</string>
@@ -598,7 +619,7 @@
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>0.3.0</string>
+	<string>0.4.0</string>
 	<key>webaddress</key>
 	<string>https://github.com/sk-izsk/z-alfred-workflow/tree/dev/workflows/z-projects-server</string>
 </dict>

@@ -1,3 +1,4 @@
+import { browserConfiguration } from "../src/browser-choice.ts";
 import { editorConfiguration } from "../src/editor.ts";
 import { terminalConfiguration } from "../../../shared/terminal.ts";
 import { hyperConfiguration } from "../../../shared/ui-profile.ts";
@@ -92,6 +93,7 @@ export const infoPlist = {
     ...hyperConfiguration(),
     ...terminalConfiguration(),
     ...editorConfiguration(),
+    ...browserConfiguration(),
     text(
       "refresh_seconds",
       "Refresh interval (seconds)",

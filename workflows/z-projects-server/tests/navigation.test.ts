@@ -202,3 +202,22 @@ test("project-level quick server actions bind the project, server and revision w
     expect(refused.update.ids.statusLabel.text).toContain("changed");
     expect(refused.sheet).toBeUndefined();
   }));
+
+test("project browser commands preserve the current navigation and bind writes to the selected project", async () =>
+  isolated(async (root, cli) => {
+    writeFileSync(join(root, "package.json"), '{"name":"Example","scripts":{"dev":"vite"}}');
+    const s = create("Example", "");
+    s.projects = [(await loadProject(root, root))!];
+    s.view.selected = s.projects[0]!.id;
+    save(s);
+    const menu = cli(["menu", s.id, s.view.selected]).popupmenu.menu;
+    expect(menu.some((v: { text: string }) => v.text.startsWith("Browser for This Project"))).toBe(true);
+    const chooser = cli(["choose-project-browser", s.id, s.view.selected]);
+    expect(chooser.opendialog.filetypes).toEqual(["com.apple.application-bundle"]);
+    expect(chooser.opendialog.setvariable).toBe("browser_file");
+    expect(toolWindow.variablesconfig.browser_file.scriptenv).toBe(true);
+    const refused = cli(["set-project-browser", s.id, s.view.selected, "default", root + "/other"]);
+    expect(refused.update.ids.statusLabel.text).toContain("changed");
+    cli(["set-project-browser", s.id, s.view.selected, "default", root]);
+    expect(read(s.id).view).toEqual(s.view);
+  }));

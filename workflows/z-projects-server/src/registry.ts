@@ -2,8 +2,10 @@ import { existsSync, realpathSync, statSync } from "node:fs";
 import { basename, isAbsolute, join } from "node:path";
 import { dataDir, readJson, writeJson } from "./env.ts";
 import { digest, loadProject, type CustomScripts, type Discovery } from "./projects.ts";
+import { assertScope } from "./projects.ts";
+import { validateBrowser } from "./browser-choice.ts";
 import { active, locked, tasks } from "./tasks.ts";
-export type SavedProject = { id: string; path: string };
+export type SavedProject = { id: string; path: string; browser?: string };
 const file = (): string => join(dataDir(), "projects.json");
 export const registeredProjects = (): SavedProject[] => {
   if (!existsSync(file())) return [];
@@ -11,7 +13,12 @@ export const registeredProjects = (): SavedProject[] => {
   if (
     !Array.isArray(value) ||
     value.some(
-      (p) => !p || typeof p.path !== "string" || !isAbsolute(p.path) || p.id !== digest(p.path).slice(0, 24),
+      (p) =>
+        !p ||
+        typeof p.path !== "string" ||
+        !isAbsolute(p.path) ||
+        p.id !== digest(p.path).slice(0, 24) ||
+        (p.browser !== undefined && typeof p.browser !== "string"),
     )
   )
     throw new Error("The saved project list is unreadable. Its contents were left untouched.");
@@ -64,4 +71,29 @@ export const loadSavedProjects = async (custom: CustomScripts, python: string): 
     }
   }
   return { projects, warnings };
+};
+
+export const projectBrowser = (path: string): string | undefined =>
+  registeredProjects().find((p) => p.path === path)?.browser;
+
+export const setProjectBrowser = async (
+  id: string,
+  expectedPath: string,
+  choice: string,
+  inspect = validateBrowser,
+): Promise<void> => {
+  const checked = !choice || choice === "default" ? choice : await inspect(choice);
+  await locked(async () => {
+    const all = registeredProjects(),
+      selected = all.find((p) => p.id === id);
+    if (!selected || selected.path !== expectedPath)
+      throw new Error("Project changed. Reopen its browser settings.");
+    assertScope(
+      selected.path,
+      all.map((p) => p.path),
+    );
+    if (checked) selected.browser = checked;
+    else delete selected.browser;
+    writeJson(file(), all);
+  });
 };

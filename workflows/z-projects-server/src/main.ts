@@ -1,3 +1,5 @@
+import { chosenBrowser, browserLabel, installedBrowsers, openBrowser } from "./browser-choice.ts";
+import { projectBrowser, setProjectBrowser } from "./registry.ts";
 import { openWhenReady } from "./browser.ts";
 import { preferredServer, runSelected } from "./server-actions.ts";
 import { randomUUID } from "node:crypto";
@@ -47,7 +49,6 @@ import {
   popup,
   menuItem,
   copy,
-  open,
   errorStatus,
   sheet,
   script,
@@ -127,7 +128,7 @@ const render = (s: State, rebuild = false): Action => {
               ? "View Scripts  ↩"
               : "Add Project  ↩"
             : urlsFor(s, task).length
-              ? "Open in Browser  ↩"
+              ? `Open in ${browserLabel(chosenBrowser({ str }, projectBrowser(projectFor(s).path)))}  ↩`
               : task && active(task)
                 ? "Task Actions  ↩"
                 : "Run Script  ↩",
@@ -321,7 +322,7 @@ const openExisting = async (target: Task): Promise<void> => {
   });
   if (claimed) await browserJob(target);
 };
-const menu = (s: State, value: string): Action => {
+const menu = async (s: State, value: string): Promise<Action> => {
   const project = s.view.project
     ? projectFor(s)
     : s.projects.find((p) => p.id === (value || s.view.selected));
@@ -329,11 +330,11 @@ const menu = (s: State, value: string): Action => {
     ? project!.scripts.find((e) => e.id === (value || s.view.selected))
     : undefined;
   const task = selected ? taskFor(s.tasks, project!.path, selected.id) : undefined;
+  const browser = browserLabel(chosenBrowser({ str }, project ? projectBrowser(project.path) : undefined));
   const items: Action[] = [];
   if (selected) {
     if (task && active(task)) {
-      if (urlsFor(s, task).length)
-        items.push(menuItem("Open in Default Browser", ["browser", s.id, selected.id]));
+      if (urlsFor(s, task).length) items.push(menuItem(`Open in ${browser}`, ["browser", s.id, selected.id]));
       items.push(
         menuItem(task.status === "pending" ? "Cancel Pending Launch" : "Stop Script", [
           "stop",
@@ -346,12 +347,7 @@ const menu = (s: State, value: string): Action => {
     } else items.push(menuItem("Run Script", ["run", s.id, selected.id, selected.revision]));
     if (selected.server)
       items.unshift(
-        menuItem("Run Server & Open in Default Browser", [
-          "run-browser",
-          s.id,
-          selected.id,
-          selected.revision,
-        ]),
+        menuItem(`Run Server & Open in ${browser}`, ["run-browser", s.id, selected.id, selected.revision]),
       );
     items.push(menuItem("Copy Command", ["copy", s.id, selected.id]));
     if (selected.id.startsWith("custom:"))
@@ -365,20 +361,20 @@ const menu = (s: State, value: string): Action => {
     if (server) {
       const args = [s.id, project.id, server.id, server.revision];
       items.push(
-        menuItem("Run Server & Open in Default Browser", ["server-run-browser", ...args]),
+        menuItem(`Run Server & Open in ${browser}`, ["server-run-browser", ...args]),
         menuItem("Run Server", ["server-run", ...args]),
       );
     }
     const webTasks = s.tasks.filter(
       (t) => t.project.path === project.path && active(t) && urlsFor(s, t).length,
     );
-    if (webTasks.length)
-      items.push(menuItem("Open in Default Browser", ["project-browser", s.id, project.id]));
+    if (webTasks.length) items.push(menuItem(`Open in ${browser}`, ["project-browser", s.id, project.id]));
   }
   if (s.view.project) items.push(menuItem("Add Command…", ["add-custom", s.id]));
   if (!s.view.project) items.push(menuItem("Add Project…", ["add-project", s.id]));
   if (project)
     items.push(
+      menuItem(`Browser for This Project… (${browser})`, ["project-browser-settings", s.id, project.id]),
       menuItem(`Open in ${str("terminal_app", "Ghostty")}`, ["terminal", s.id, project.id]),
       menuItem(
         str("editor_app", "Visual Studio Code") === "custom"
@@ -491,6 +487,77 @@ const main = async (): Promise<Action | void> => {
     return {};
   }
   if (cmd === "menu") return menu(s, value);
+  if (
+    [
+      "project-browser-settings",
+      "set-project-browser",
+      "choose-project-browser",
+      "save-project-browser",
+    ].includes(cmd)
+  ) {
+    const project = s.projects.find((p) => p.id === value);
+    if (!project) throw new Error("Project is no longer listed.");
+    assertScope(project.path, roots());
+    if (cmd === "project-browser-settings") {
+      const current = projectBrowser(project.path);
+      let apps: { name: string; path: string }[] = [];
+      try {
+        apps = await installedBrowsers();
+      } catch {
+        // Native Choose Another Browser remains available if Launch Services cannot list handlers.
+      }
+      const label = (name: string, choice: string) =>
+        (current === choice || (!current && !choice) ? "✓ " : "") + name;
+      return popup("actionsButton", [
+        menuItem(label(`Use Workflow Setting (${browserLabel(chosenBrowser({ str }))})`, ""), [
+          "set-project-browser",
+          id,
+          project.id,
+          "",
+          project.path,
+        ]),
+        menuItem(label("System Default", "default"), [
+          "set-project-browser",
+          id,
+          project.id,
+          "default",
+          project.path,
+        ]),
+        ...apps.map((app) =>
+          menuItem(label(app.name, app.path), [
+            "set-project-browser",
+            id,
+            project.id,
+            app.path,
+            project.path,
+          ]),
+        ),
+        menuItem("Choose Another Browser…", ["choose-project-browser", id, project.id]),
+      ]);
+    }
+    if (cmd === "choose-project-browser")
+      return {
+        opendialog: {
+          canchoosefiles: true,
+          canchoosefolders: false,
+          filetypes: ["com.apple.application-bundle"],
+          folder: "/Applications",
+          prompt: "Use Browser",
+          message: `Choose the browser for ${project.name}`,
+          setvariable: "browser_file",
+          action: script(["save-project-browser", id, project.id, "", project.path], true),
+        },
+      };
+    if (expectedTask !== project.path) throw new Error("Project changed. Reopen its browser settings.");
+    if (cmd === "save-project-browser" && !process.env.browser_file)
+      throw new Error("Choose a browser application first.");
+    await setProjectBrowser(
+      project.id,
+      project.path,
+      cmd === "save-project-browser" ? process.env.browser_file || "" : revision,
+    );
+    return refresh(read(id), false);
+  }
   if (cmd === "server-run" || cmd === "server-run-browser") {
     const project = s.projects.find((p) => p.id === value);
     const selected = project?.scripts.find((e) => e.id === revision && e.server);
@@ -508,7 +575,10 @@ const main = async (): Promise<Action | void> => {
     const available = await liveBrowserURLs(all.filter((t) => t.project.path === project.path));
     const urls = [...new Set(Object.values(available).flat())];
     if (!urls.length) throw new Error("No live web server for this project. Run its server first.");
-    if (urls.length === 1) return open(urls[0]!);
+    if (urls.length === 1) {
+      await openBrowser(urls[0]!, chosenBrowser({ str }, projectBrowser(project.path)));
+      return {};
+    }
     return popup(
       "actionsButton",
       all
@@ -528,7 +598,8 @@ const main = async (): Promise<Action | void> => {
     if (task.project.path !== project.path) throw new Error("Server belongs to a different project.");
     const urls = (await liveBrowserURLs([task]))[task.id] || [];
     if (!urls.includes(expectedTask)) throw new Error("Web server URL changed. Refresh first.");
-    return open(expectedTask);
+    await openBrowser(expectedTask, chosenBrowser({ str }, projectBrowser(project.path)));
+    return {};
   }
   if (cmd === "terminal" || cmd === "finder" || cmd === "editor") {
     const project = s.projects.find((p) => p.id === value);
@@ -621,18 +692,23 @@ const main = async (): Promise<Action | void> => {
     const urls = current ? available[current.id] || [] : [];
     if (!urls.length)
       throw new Error("No live web URL for this script. Check its terminal or set a custom localhost URL.");
-    return urls.length === 1
-      ? open(urls[0]!)
-      : popup(
-          "actionsButton",
-          urls.map((url) => menuItem(url, ["browser-url", id, selected.id, url])),
-        );
+    if (urls.length === 1) {
+      assertScope(project.path, roots());
+      await openBrowser(urls[0]!, chosenBrowser({ str }, projectBrowser(project.path)));
+      return {};
+    }
+    return popup(
+      "actionsButton",
+      urls.map((url) => menuItem(url, ["browser-url", id, selected.id, url])),
+    );
   }
   if (cmd === "browser-url") {
     const current = task ? readTask(task.id) : undefined;
     const available = current ? (await liveBrowserURLs([current]))[current.id] || [] : [];
     if (!available.includes(revision)) throw new Error("Web server URL changed. Refresh first.");
-    return open(revision);
+    assertScope(project.path, roots());
+    await openBrowser(revision, chosenBrowser({ str }, projectBrowser(project.path)));
+    return {};
   }
   if (cmd === "open") {
     if (task && active(task)) return menu(s, selected.id);

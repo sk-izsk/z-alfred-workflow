@@ -1,5 +1,7 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { exec } from "../../../shared/proc.ts";
+import { chosenBrowser, openBrowser } from "./browser-choice.ts";
+import { projectBrowser } from "./registry.ts";
+import { str } from "./env.ts";
 import { assertScope, localURL } from "./projects.ts";
 import { readTask, liveBrowserURLs, sameProcess, type Task } from "./tasks.ts";
 
@@ -49,7 +51,7 @@ export const waitForBrowser = async (target: Task, api: BrowserAPI, timeoutMs = 
     await api.wait();
   }
   throw new Error(
-    "Server has no live web URL after 60 seconds. Check its terminal, then use Open in Default Browser.",
+    "Server has no live web URL after 60 seconds. Check its terminal, then use Open in Browser.",
   );
 };
 export const openWhenReady = (target: Task, roots: () => string[]): Promise<string> =>
@@ -58,7 +60,7 @@ export const openWhenReady = (target: Task, roots: () => string[]): Promise<stri
     urls: async (task) => (await liveBrowserURLs([task]))[task.id] || [],
     scope: (path) => assertScope(path, roots()),
     open: async (url) => {
-      await exec("/usr/bin/open", [url], { timeoutMs: 5000 });
+      await openBrowser(url, chosenBrowser({ str }, projectBrowser(target.project.path)));
     },
     wait: () => delay(500),
     now: Date.now,
