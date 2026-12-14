@@ -1,9 +1,10 @@
 import { expect, test } from "bun:test";
 import { tools, envelope, available } from "../src/tools.ts";
-test("Dev contains only its seven tools and uses a separate parent protocol", () => {
+test("Dev contains its eight tools and uses a separate parent protocol", () => {
   expect(tools.map((x) => x.id)).toEqual([
     "system-monitor",
     "dev-servers",
+    "projects-server",
     "bluetooth",
     "wifi",
     "dev-cache-cleaner",

@@ -31,6 +31,7 @@ source, documentation, assets and package configuration under `workflows/`.
 | [Mole](workflows/z-mole) | Mole health, disk browsing and reviewed cleanup/optimization previews | [0.1.2](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-mole%2Fv0.1.2) |
 | [Dev](workflows/z-dev) | Separate launcher for developer and connectivity tools | [0.3.0](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-dev%2Fv0.3.0) |
 | [Dev Servers](workflows/z-dev-servers) | Inspect local servers and stop or restart by project | [0.1.2](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-dev-servers%2Fv0.1.2) |
+| [Project](workflows/z-projects-server) | Your saved projects, server and script commands, terminal and editor shortcuts | Unreleased |
 | [Bluetooth](workflows/z-bluetooth) | Paired Bluetooth devices, connection controls and battery details | [0.1.1](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-bluetooth%2Fv0.1.1) |
 | [Wi-Fi](workflows/z-wifi) | Wi-Fi networks, status and native connection controls | [0.2.0](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-wifi%2Fv0.2.0) |
 | [Dev Cache Cleaner](workflows/z-dev-cache-cleaner) | Inspect developer caches and review individual or safe bulk cleanup | [0.1.2](https://github.com/sk-izsk/z-alfred-workflow/releases/tag/z-dev-cache-cleaner%2Fv0.1.2) |

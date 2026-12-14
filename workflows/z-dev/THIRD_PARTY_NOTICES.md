@@ -286,3 +286,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ## Launcher registration update
 
 System Monitor icon is original artwork by izsk, rendered with Apple SF Symbols; moved from Swiss without copying third-party reference artwork.
+
+## Projects Server icon
+
+Copied from this repository’s original utility artwork, also used by Dev Servers. MIT, Copyright (c) 2026 izsk.

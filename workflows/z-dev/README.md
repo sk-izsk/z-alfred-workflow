@@ -1,12 +1,30 @@
 # Dev launcher for Alfred 6
 
-Type `dev` to search and open independently installed Dev Servers, Bluetooth, Wi-Fi, Dev Cache Cleaner, Dev Utils, LeetCode and System Monitor. System Monitor requires version 0.2.0+ for Dev return navigation. These tools are separate from Swiss. No Password Generator is included; use Bitwarden’s existing generator.
-
-Each tool retains a standalone keyword. Back from a tool returns to this launcher with its previous search/selection. Back at the launcher returns to Alfred search. Missing/outdated tools are marked and never launched. Command-K offers Open Tool, Copy Default Shortcut, Refresh Installed Tools and Download Workflows.
-
-Standard 780 width and configurable Hyper+B follow UI_CONVENTIONS.md. Build with `bun run check` and `bun run package`; install locally with `bun run link`. Built with help from AI tools.
+Search and open independently installed Project, Dev Servers, System Monitor, Bluetooth,
+Wi-Fi, Dev Cache Cleaner, Dev Utils and LeetCode from one menu.
 
 ![Dev launcher with its independent tools](assets/launcher.png)
+
+## Requirements
+
+macOS, Alfred 6 with Powerpack, and Node.js 22+ or Bun. Install the individual tools separately.
+System Monitor needs version 0.2.0+; Project needs 0.2.0+. These tools are separate from Swiss.
+
+## Open and actions
+
+Type `dev` to search the menu. **Return** opens the selected tool. Each tool also retains its own
+keyword. **Back** returns from a tool to Dev with its previous search and selection, then from Dev
+to Alfred search. **⌘K** offers Open Tool, Copy Default Shortcut, Refresh Installed Tools and
+Download Workflows.
+
+Choose **Project** for your manually added projects, servers, scripts, terminal and editor; choose **Dev Servers** to inspect servers that are already running.
+
+## Safety and privacy
+
+Missing/outdated tools are marked and never launched. The launcher uses only registered workflow
+IDs, never starts project code itself, and never installs or updates tools automatically.
+Preferences and launcher sessions stay local. The standard 780 width and configurable Hyper+B
+follow [UI_CONVENTIONS.md](../../UI_CONVENTIONS.md).
 
 ## Configuration
 
@@ -21,3 +39,17 @@ Open the workflow in Alfred Preferences → **Configure Workflow**.
 | Open window | Inside Alfred | Choose Alfred’s window or a separate window. |
 | Node.js executable | — | Optional absolute path if automatic discovery fails. |
 <!-- config:end -->
+
+## Development
+
+```sh
+bun install --frozen-lockfile
+bun run check
+bun run package
+bun run link
+```
+
+## Credits and AI disclosure
+
+Original launcher and SF Symbols artwork, with credited tool icons in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Built with help from AI tools.

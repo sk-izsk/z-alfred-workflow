@@ -85,18 +85,18 @@ export const terminalPlan = (
   }
   if (app === "Ghostty") {
     const script =
-      'on run argv\ntell application "Ghostty"\nset config to {command:"/bin/zsh -lc " & quoted form of (item 1 of argv)}\nif item 2 of argv is not "" then set initial working directory of config to item 2 of argv\nnew window with configuration config\nactivate\nend tell\nend run';
+      'on run argv\ntell application "Ghostty"\nset config to new surface configuration\nset command of config to "/bin/zsh -lic " & quoted form of (item 1 of argv)\nif item 2 of argv is not "" then set initial working directory of config to item 2 of argv\nnew window with configuration config\nactivate\nend tell\nend run';
     return { file: "/usr/bin/osascript", args: ["-e", script, interactive, cwd] };
   }
   if (["kitty", "WezTerm", "Alacritty"].includes(app)) {
     const args =
       app === "WezTerm"
-        ? ["start", ...(cwd ? ["--cwd", cwd] : []), "--", "/bin/zsh", "-lc", interactive]
+        ? ["start", ...(cwd ? ["--cwd", cwd] : []), "--", "/bin/zsh", "-lic", interactive]
         : [
             ...(cwd ? [app === "kitty" ? "--directory" : "--working-directory", cwd] : []),
             "-e",
             "/bin/zsh",
-            "-lc",
+            "-lic",
             interactive,
           ];
     return { file: "/usr/bin/open", args: ["-na", app, "--args", ...args] };
@@ -105,6 +105,18 @@ export const terminalPlan = (
   if (!request.command && cwd) return { file: "/usr/bin/open", args: ["-a", app, cwd] };
   throw new Error(
     "Choose a supported terminal or configure a custom executable in Workflow Configuration.",
+  );
+};
+export const terminalFailure = (app: string, error: unknown): Error => {
+  const diagnostic = String((error as { stderr?: unknown })?.stderr || "");
+  if (/-1743|not authorized to send apple events/i.test(diagnostic))
+    return new Error(
+      `Allow Alfred to control ${app} in System Settings → Privacy & Security → Automation, then try again.`,
+    );
+  // AppleScript diagnostics may quote the command. Expose the error code, never command text.
+  const code = diagnostic.match(/\((-?\d+)\)/)?.[1];
+  return new Error(
+    `Could not open ${app}${code ? ` (AppleScript error ${code})` : ""}. Check its installation and Workflow Configuration.`,
   );
 };
 export const openTerminal = async (settings: Settings, request: Request): Promise<string> => {
@@ -122,16 +134,6 @@ export const openTerminal = async (settings: Settings, request: Request): Promis
       await execute(plan.file, plan.args, { encoding: "utf8", timeout: 10000, maxBuffer: 65536 })
     ).stdout;
   } catch (error) {
-    if (
-      /-1743|not authorized to send apple events/i.test(
-        String((error as { stderr?: unknown })?.stderr || ""),
-      )
-    )
-      throw new Error(
-        `Allow Alfred to control ${settings.str("terminal_app", "Ghostty")} in System Settings → Privacy & Security → Automation, then try again.`,
-      );
-    throw new Error(
-      `Could not open ${settings.str("terminal_app", "Ghostty")}. Check its installation and Workflow Configuration.`,
-    );
+    throw terminalFailure(settings.str("terminal_app", "Ghostty"), error);
   }
 };
