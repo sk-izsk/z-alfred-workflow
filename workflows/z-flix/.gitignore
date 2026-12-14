@@ -1,0 +1,7 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+*.alfredworkflow
+.popped-build-*/
+dist/
+node_modules/
