@@ -30,11 +30,18 @@ URL for the selected project. Metadata reloads when you open a project or use **
 
 ## Actions and settings
 
-- **Return** on a command opens its review, then **Run Script** starts it in your chosen terminal.
+- **Return** on a command runs it immediately in your chosen terminal, without a confirmation sheet.
+- On a selected project, **⌘K → Run Server & Open in Default Browser** starts its detected server and
+  opens the local website when its listening port is available. **Run Server** starts it without
+  opening a browser. The workflow prefers an already running server, otherwise `dev`, `server`,
+  `serve`, `start`, then `preview`. Open the script list to choose a different command.
+- **⌘K → Open in Default Browser** opens the selected project's live web server without restarting it.
+  If several URLs are available, choose one from the menu. The same browser actions appear on server
+  scripts. Run & Open reuses an already running task; it does not launch a duplicate server.
 - **⌘K → Open in Terminal / Open in Editor** opens the project folder in the selected apps.
 - **⌘K → Workflow Settings…** lets you choose the **Terminal application** and **Code editor**.
   VS Code is the default editor; other apps and a custom app are supported.
-- Running commands offer **Stop / Restart**. A running web server offers **Open in Browser** once
+- Running commands offer **Stop / Restart**, without an extra run/restart confirmation. A running web server offers **Open in Default Browser** once
   its listener is available. Multiple projects and scripts can run together.
 - **Remove Project from List** removes the saved entry and leaves its files in place. Stop its
   running commands first.
@@ -46,7 +53,8 @@ Search uses local names, descriptions, keywords and README topics. Small typos a
 
 ## Safety and privacy
 
-Adding a project reads only its metadata. Nothing runs until you review and start a command.
+Adding a project reads only its metadata. Pressing Return on a script or choosing Run/Restart executes
+project code immediately; there is no confirmation sheet.
 Commands are checked again before launch; changed commands or unregistered folders are rejected.
 Only tasks started by this workflow can be stopped. Stop verifies PID, start time, command, working
 folder and private process group before sending SIGTERM. No force kill is used. Commands that
@@ -56,7 +64,10 @@ The saved list, custom commands and task state stay on this Mac. Output stays in
 is not saved by the workflow. README topics are hashed. Detected URLs retain only their localhost
 origin. Custom URLs may include paths, but not credentials, query strings or fragments. Keep secrets
 in your existing environment/secret manager rather than commands or URLs. Projects and apps must
-already be installed and configured.
+already be installed and configured. Browser actions use macOS's default browser and only validated
+localhost URLs belonging to a live task. Run & Open waits up to 60 seconds for a listening port;
+startup failures/timeouts appear in the terminal (and in the script's status tooltip/footer).
+No browser tab opens for an exited or replaced process.
 
 ## Configuration
 

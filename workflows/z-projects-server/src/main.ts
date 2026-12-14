@@ -1,3 +1,5 @@
+import { openWhenReady } from "./browser.ts";
+import { preferredServer, runSelected } from "./server-actions.ts";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { openTerminal } from "../../../shared/terminal.ts";
@@ -77,7 +79,7 @@ const filtered = (s: State) => {
           uid: e.id,
           "rowTitle.text": `${e.name}  ·  ${taskLabel(task)}`,
           "rowDescription.text": `${e.server ? "Server" : e.kind} · ${urls.join(" · ") || e.command}`,
-          "rowDescription.tooltip": e.command,
+          "rowDescription.tooltip": task?.browserError ? `${e.command}\n${task.browserError}` : e.command,
           "rowIcon.image.type": "symbol",
           "rowIcon.image.src": task && active(task) ? "play.circle.fill" : "terminal",
         };
@@ -136,9 +138,9 @@ const render = (s: State, rebuild = false): Action => {
         },
         query: { placeholder: s.view.project ? "Search scripts…" : "Search projects…" },
         statusLabel: {
-          text: s.warnings[0] || `${s.projects.length} projects`,
+          text: s.warnings[0] || task?.browserError || `${s.projects.length} projects`,
           tooltip: s.warnings.join("\n"),
-          colour: s.warnings.length ? "systemOrangeColor" : "secondaryLabelColor",
+          colour: s.warnings.length || task?.browserError ? "systemOrangeColor" : "secondaryLabelColor",
         },
       },
       true,
@@ -177,7 +179,7 @@ const button = (text: string, action: Action): Action => ({
   constraints: { region: "bottom" },
   events: [{ triggers: "actioned", action }],
 });
-export const review = (s: State, selected: Script, mode: "run" | "restart" | "remove"): Action =>
+export const review = (s: State, selected: Script): Action =>
   sheet("review", {
     type: "view",
     layout: "inline",
@@ -187,7 +189,7 @@ export const review = (s: State, selected: Script, mode: "run" | "restart" | "re
     components: [
       {
         type: "label",
-        text: `${mode === "remove" ? "Remove custom command" : mode === "restart" ? "Restart" : "Run"} ${selected.name}`,
+        text: `Remove custom command ${selected.name}`,
         font: { size: 17, weight: "semibold" },
       },
       { type: "label", text: projectFor(s).path, linebreak: "truncatemiddle" },
@@ -203,28 +205,11 @@ export const review = (s: State, selected: Script, mode: "run" | "restart" | "re
       },
       {
         type: "label",
-        text:
-          mode === "remove"
-            ? "Removes this saved command from the workflow. Project files stay in place."
-            : mode === "restart"
-              ? "Stops this task's process group, then runs this command in your configured terminal."
-              : "Runs project code in your configured terminal. Dependencies must already be installed.",
+        text: "Removes this saved command from the workflow. Project files stay in place.",
         linebreak: "wordwrap",
       },
       { id: "reviewError", type: "label", text: "", colour: "systemRedColor", linebreak: "wordwrap" },
-      button(
-        mode === "remove" ? "Remove Command  ↩" : mode === "restart" ? "Restart  ↩" : "Run Script  ↩",
-        script(
-          [
-            mode === "remove" ? "remove-custom" : mode === "restart" ? "restart" : "run",
-            s.id,
-            selected.id,
-            selected.revision,
-            mode === "restart" ? taskFor(s.tasks, projectFor(s).path, selected.id)?.id || "" : "",
-          ],
-          true,
-        ),
-      ),
+      button("Remove Command  ↩", script(["remove-custom", s.id, selected.id, selected.revision], true)),
     ],
   });
 export const editor = (s: State, selected?: Script): Action => {
@@ -284,9 +269,9 @@ export const editor = (s: State, selected?: Script): Action => {
     ],
   });
 };
-const start = async (project: Project, selected: Script): Promise<void> => {
+const start = async (project: Project, selected: Script, browser = false): Promise<Task> => {
   await validate(project, selected);
-  const task = await reserve(project, selected);
+  const task = await reserve(project, selected, browser);
   const launcher = join(workflowDir(), "bin/projectsserver");
   try {
     await openTerminal(
@@ -307,6 +292,34 @@ const start = async (project: Project, selected: Script): Promise<void> => {
     });
     throw error;
   }
+  return task;
+};
+const runAPI = { validate, tasks, start };
+const browserJob = async (target: Task): Promise<void> => {
+  let message = "";
+  try {
+    await openWhenReady(target, roots);
+  } catch (error) {
+    message = error instanceof Error ? error.message : "Could not open the server.";
+    process.stderr.write(`\nBrowser: ${message}\n`);
+  }
+  await locked(async () => {
+    const task = readTask(target.id);
+    task.openBrowser = false;
+    task.browserError = message || undefined;
+    saveTask(task);
+  });
+};
+const openExisting = async (target: Task): Promise<void> => {
+  const claimed = await locked(async () => {
+    const task = readTask(target.id);
+    if (task.openBrowser) return false;
+    task.openBrowser = true;
+    task.browserError = undefined;
+    saveTask(task);
+    return true;
+  });
+  if (claimed) await browserJob(target);
 };
 const menu = (s: State, value: string): Action => {
   const project = s.view.project
@@ -319,7 +332,8 @@ const menu = (s: State, value: string): Action => {
   const items: Action[] = [];
   if (selected) {
     if (task && active(task)) {
-      if (urlsFor(s, task).length) items.push(menuItem("Open in Browser", ["browser", s.id, selected.id]));
+      if (urlsFor(s, task).length)
+        items.push(menuItem("Open in Default Browser", ["browser", s.id, selected.id]));
       items.push(
         menuItem(task.status === "pending" ? "Cancel Pending Launch" : "Stop Script", [
           "stop",
@@ -328,14 +342,38 @@ const menu = (s: State, value: string): Action => {
         ]),
       );
       if (task.status !== "pending")
-        items.push(menuItem("Restart Script…", ["review-restart", s.id, selected.id]));
-    } else items.push(menuItem("Run Script…", ["review-run", s.id, selected.id]));
+        items.push(menuItem("Restart Script", ["restart", s.id, selected.id, selected.revision, task.id]));
+    } else items.push(menuItem("Run Script", ["run", s.id, selected.id, selected.revision]));
+    if (selected.server)
+      items.unshift(
+        menuItem("Run Server & Open in Default Browser", [
+          "run-browser",
+          s.id,
+          selected.id,
+          selected.revision,
+        ]),
+      );
     items.push(menuItem("Copy Command", ["copy", s.id, selected.id]));
     if (selected.id.startsWith("custom:"))
       items.push(
         menuItem("Edit Command…", ["edit-custom", s.id, selected.id]),
         menuItem("Remove Command…", ["review-remove", s.id, selected.id]),
       );
+  }
+  if (!s.view.project && project) {
+    const server = preferredServer(project, s.tasks);
+    if (server) {
+      const args = [s.id, project.id, server.id, server.revision];
+      items.push(
+        menuItem("Run Server & Open in Default Browser", ["server-run-browser", ...args]),
+        menuItem("Run Server", ["server-run", ...args]),
+      );
+    }
+    const webTasks = s.tasks.filter(
+      (t) => t.project.path === project.path && active(t) && urlsFor(s, t).length,
+    );
+    if (webTasks.length)
+      items.push(menuItem("Open in Default Browser", ["project-browser", s.id, project.id]));
   }
   if (s.view.project) items.push(menuItem("Add Command…", ["add-custom", s.id]));
   if (!s.view.project) items.push(menuItem("Add Project…", ["add-project", s.id]));
@@ -362,8 +400,26 @@ const worker = async (id: string): Promise<void> => {
     void stopTask(id, roots()).catch((error) => process.stderr.write(`\n${error.message}\n`));
   };
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.once(signal, close);
+  let browser: Promise<unknown> | undefined;
   try {
-    await executeTask(id, { validate, start: startProcess });
+    await executeTask(id, {
+      validate,
+      start: async (task) => {
+        const started = await startProcess(task);
+        return {
+          ...started,
+          begin: () => {
+            started.begin();
+            if (task.openBrowser) {
+              browser = browserJob(task);
+              // Report status-write failures even while the task is still active.
+              void browser.catch((error) => process.stderr.write(`\nBrowser status: ${error.message}\n`));
+            }
+          },
+        };
+      },
+    });
+    await browser;
     process.stdout.write(`\nProject: ${taskLabel(readTask(id))}\n`);
   } catch (error) {
     await locked(async () => {
@@ -420,10 +476,9 @@ const main = async (): Promise<Action | void> => {
     return render(s);
   }
   if (cmd === "select") {
-    if (!freshSelection(s)) return {};
+    if (!freshSelection(s) || s.view.selected === value) return {};
     s.view.selected = value;
-    save(s);
-    return {};
+    return render(s);
   }
   if (cmd === "back") {
     if (backLevel(s)) return render(s, true);
@@ -436,6 +491,45 @@ const main = async (): Promise<Action | void> => {
     return {};
   }
   if (cmd === "menu") return menu(s, value);
+  if (cmd === "server-run" || cmd === "server-run-browser") {
+    const project = s.projects.find((p) => p.id === value);
+    const selected = project?.scripts.find((e) => e.id === revision && e.server);
+    if (!project || !selected) throw new Error("Server command is no longer available. Refresh first.");
+    const browser = cmd === "server-run-browser";
+    const result = await runSelected(project, selected, expectedTask, browser, runAPI);
+    if (browser && !result.started) await openExisting(result.task);
+    return refresh(read(id), false);
+  }
+  if (cmd === "project-browser") {
+    const project = s.projects.find((p) => p.id === value);
+    if (!project) throw new Error("Select a project.");
+    assertScope(project.path, roots());
+    const all = await refreshTasks();
+    const available = await liveBrowserURLs(all.filter((t) => t.project.path === project.path));
+    const urls = [...new Set(Object.values(available).flat())];
+    if (!urls.length) throw new Error("No live web server for this project. Run its server first.");
+    if (urls.length === 1) return open(urls[0]!);
+    return popup(
+      "actionsButton",
+      all
+        .filter((t) => t.project.path === project.path)
+        .flatMap((t) =>
+          (available[t.id] || []).map((url) =>
+            menuItem(`${t.script.name} — ${url}`, ["project-browser-url", id, project.id, t.id, url]),
+          ),
+        ),
+    );
+  }
+  if (cmd === "project-browser-url") {
+    const project = s.projects.find((p) => p.id === value);
+    if (!project) throw new Error("Project is no longer listed.");
+    assertScope(project.path, roots());
+    const task = readTask(revision);
+    if (task.project.path !== project.path) throw new Error("Server belongs to a different project.");
+    const urls = (await liveBrowserURLs([task]))[task.id] || [];
+    if (!urls.includes(expectedTask)) throw new Error("Web server URL changed. Refresh first.");
+    return open(expectedTask);
+  }
   if (cmd === "terminal" || cmd === "finder" || cmd === "editor") {
     const project = s.projects.find((p) => p.id === value);
     if (!project) throw new Error("Select a project.");
@@ -520,12 +614,7 @@ const main = async (): Promise<Action | void> => {
     if (!selected.id.startsWith("custom:")) throw new Error("Only saved custom commands can be edited.");
     return editor(s, selected);
   }
-  if (cmd.startsWith("review-"))
-    return review(
-      s,
-      selected,
-      cmd === "review-remove" ? "remove" : cmd === "review-restart" ? "restart" : "run",
-    );
+  if (cmd === "review-remove") return review(s, selected);
   if (cmd === "browser" || (cmd === "open" && urlsFor(s, task).length)) {
     const current = task ? readTask(task.id) : undefined;
     const available = current ? await liveBrowserURLs([current]) : {};
@@ -545,7 +634,11 @@ const main = async (): Promise<Action | void> => {
     if (!available.includes(revision)) throw new Error("Web server URL changed. Refresh first.");
     return open(revision);
   }
-  if (cmd === "open") return task && active(task) ? menu(s, selected.id) : review(s, selected, "run");
+  if (cmd === "open") {
+    if (task && active(task)) return menu(s, selected.id);
+    await runSelected(project, selected, selected.revision, false, runAPI);
+    return refresh(read(id), false);
+  }
   if (cmd === "remove-custom") {
     if (!selected.id.startsWith("custom:") || selected.revision !== revision)
       throw new Error("Custom command changed. Review it again.");
@@ -562,8 +655,8 @@ const main = async (): Promise<Action | void> => {
     });
     return merge({ sheet: { close: "review" } }, await refresh(read(id), true));
   }
-  if (cmd === "run" || cmd === "restart") {
-    if (selected.revision !== revision) throw new Error("Script changed. Review it again.");
+  if (cmd === "run" || cmd === "run-browser" || cmd === "restart") {
+    if (selected.revision !== revision) throw new Error("Script changed. Refresh before running it.");
     await validate(project, selected);
     if (cmd === "restart") {
       const reviewedTask = readTask(expectedTask);
@@ -575,8 +668,10 @@ const main = async (): Promise<Action | void> => {
         throw new Error("Reviewed task changed. Open its actions again.");
       await stopTask(reviewedTask.id, roots());
     }
-    await start(project, selected);
-    return merge({ sheet: { close: "review" } }, await refresh(read(id), false));
+    const browser = cmd === "run-browser";
+    const result = await runSelected(project, selected, revision, browser, runAPI);
+    if (browser && !result.started) await openExisting(result.task);
+    return refresh(read(id), false);
   }
   throw new Error("Unknown Project command.");
 };
@@ -594,7 +689,7 @@ const main = async (): Promise<Action | void> => {
       const field =
         command === "save-custom"
           ? "commandError"
-          : ["run", "restart", "remove-custom"].includes(command || "")
+          : ["remove-custom"].includes(command || "")
             ? "reviewError"
             : "";
       process.stdout.write(

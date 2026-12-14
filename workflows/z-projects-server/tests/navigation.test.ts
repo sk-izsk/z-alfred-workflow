@@ -62,23 +62,29 @@ test("Dev launch and Back preserve every navigation level, query and selected pr
     const opened = cli(["open", s.id, s.projects[0]!.id]);
     expect(opened.update.ids.items.data.src).toHaveLength(2);
     expect(read(s.id).view.query).toBe("");
-    const review = cli(["open", s.id, "package:dev"]);
-    const ids = collectIDs(review);
-    expect(ids).toContain("reviewBack");
-    expect(ids).toContain("reviewEscape");
-    expect(review.sheet.root.components[0].layout).toBe("inline");
-    expect(review.sheet.root.components[0].direction).toBe("vertical");
-    const run = review.sheet.root.components[1].components.find((c: { text?: string }) =>
-      c.text?.startsWith("Run Script"),
+    const menu = cli(["menu", s.id, "package:dev"]);
+    const run = menu.popupmenu.menu.find((c: { text?: string }) => c.text === "Run Script");
+    expect(run.action.args[0]).toBe("run");
+    expect(run.action.async).toBe(true);
+    expect(
+      menu.popupmenu.menu.some((c: { text?: string }) => c.text === "Run Server & Open in Default Browser"),
+    ).toBe(true);
+    // Enter goes straight to guarded execution: a changed source fails without a review sheet.
+    writeFileSync(join(root, "package.json"), '{"scripts":{"dev":"changed"}}');
+    const direct = cli(["open", s.id, "package:dev"]);
+    expect(direct.sheet).toBeUndefined();
+    expect(direct.update.ids.statusLabel.text).toContain("changed");
+    writeFileSync(
+      join(root, "package.json"),
+      '{"name":"Example","scripts":{"dev":"vite","test":"bun test"}}',
     );
-    expect(run.events[0].action.async).toBe(true);
     const restored = cli(["back", s.id]);
     expect(restored.update.ids.items.data.src).toHaveLength(1);
     expect(read(s.id).view).toEqual({ project: "", query: "Example", selected: s.projects[0]!.id });
     expect(cli(["back", s.id]).finish.variables).toEqual({ projectsserver_out: "back", dev_return: token });
-    const direct = create("", "");
-    expect(backLevel(direct)).toBe(false);
-    expect(() => enterProject(direct, "unknown")).toThrow();
+    const empty = create("", "");
+    expect(backLevel(empty)).toBe(false);
+    expect(() => enterProject(empty, "unknown")).toThrow();
   }));
 test("custom command edits/removals reject stale revisions, do not change project files, and never execute", async () =>
   isolated(async (root, cli) => {
@@ -123,7 +129,7 @@ test("custom command edits/removals reject stale revisions, do not change projec
     expect(changed.update.ids.commandError.text).toContain("changed");
     expect(customScripts()[join(root, "other")]).toEqual([foreign]);
   }));
-test("reviewed scripts that changed on disk fail before a terminal can open", async () =>
+test("direct scripts that changed on disk fail before a terminal can open", async () =>
   isolated(async (root, cli) => {
     const path = join(root, "package.json");
     writeFileSync(path, '{"scripts":{"dev":"vite"}}');
@@ -135,7 +141,8 @@ test("reviewed scripts that changed on disk fail before a terminal can open", as
     save(s);
     writeFileSync(path, '{"scripts":{"dev":"changed"}}');
     const refused = cli(["run", s.id, selected.id, selected.revision]);
-    expect(refused.update.ids.reviewError.text).toContain("changed");
+    expect(refused.update.ids.statusLabel.text).toContain("changed");
+    expect(refused.sheet).toBeUndefined();
   }));
 test("native row bindings exist, IDs are unique, every sheet field has an environment source", async () =>
   isolated(async (root, cli) => {
@@ -169,4 +176,29 @@ test("Add Project chooses a folder and only explicitly added projects appear", a
     cli(["remove-project", s.id, entry.id]);
     expect(read(s.id).projects).toHaveLength(1);
     expect((await loadProject(join(root, "nested"), join(root, "nested")))!.scripts).toHaveLength(1);
+  }));
+
+test("project-level quick server actions bind the project, server and revision without entering its scripts", async () =>
+  isolated(async (root, cli) => {
+    writeFileSync(join(root, "package.json"), '{"scripts":{"dev":"next dev","build":"next build"}}');
+    const s = create("", "");
+    s.projects = [(await loadProject(root, root))!];
+    s.view.selected = s.projects[0]!.id;
+    save(s);
+    const menu = cli(["menu", s.id, s.view.selected]).popupmenu.menu;
+    const combined = menu.find((v: { text: string }) => v.text === "Run Server & Open in Default Browser");
+    const selected = s.projects[0]!.scripts.find((v) => v.id === "package:dev")!;
+    expect(combined.action.args).toEqual([
+      "server-run-browser",
+      s.id,
+      s.view.selected,
+      selected.id,
+      selected.revision,
+    ]);
+    expect(menu.some((v: { text: string }) => v.text === "Run Server")).toBe(true);
+    expect(read(s.id).view.project).toBe("");
+    writeFileSync(join(root, "package.json"), '{"scripts":{"dev":"changed"}}');
+    const refused = cli(combined.action.args);
+    expect(refused.update.ids.statusLabel.text).toContain("changed");
+    expect(refused.sheet).toBeUndefined();
   }));

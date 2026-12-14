@@ -26,11 +26,11 @@ presentation when changing the layout. Screenshots contain fictional data only.
 
 ## Sheet and Ghostty regression checks
 
-Run/restart/remove review sheets and command forms use vertical inline layout; stacked views
+Remove-command review sheets and command forms use vertical inline layout; stacked views
 overlay their children. Run actions stay asynchronous. Tests cover these contracts and Ghostty's
 native surface-configuration construction, including safe error-code reporting.
 
-Verified in Alfred with fictional data: review and command forms, including visible error
+Previously verified in Alfred with fictional data: review and command forms, including visible error
 messages, render on separate lines. An isolated Alfred → Ghostty → Project runner check executed
 a disposable Bun package script, wrote a temporary marker and completed with exit code 0. No real
 project script or server was started or stopped.
@@ -56,3 +56,16 @@ terminal/task shell flags execute the fixture successfully.
 Manual validation used Alfred → Ghostty → bun run dev → bare node and Next.js commands, with no
 PATH exports or absolute runtime paths added to the test. Node v25.6.1 and Next.js v16.4.6 both
 resolved and completed with exit code 0. Only version commands ran; no application server started.
+
+
+## Direct execution and browser regression
+
+Return on a script and Run/Restart actions execute without a confirmation sheet. The project menu
+binds quick server actions to that project's detected command and revision. Run & Open reuses a
+pending/running task, waits up to 60 seconds for its listener and uses the default browser.
+
+Tests stub terminal launches and URL opens. They cover direct execution, startup waits, preferred
+server selection, source/scope changes, duplicate task reuse, replaced processes, unrelated ports,
+non-web commands, disappeared listeners, remote URLs and timeouts. Package-script server flags are
+respected even when `bun run dev` hides the framework name. Back/search/selection restoration and
+custom-command sheets retain their existing checks.

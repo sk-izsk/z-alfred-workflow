@@ -20,6 +20,8 @@ export type Task = {
   urls: string[];
   code?: number;
   error?: string;
+  openBrowser?: boolean;
+  browserError?: string;
 };
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const directory = (): string => {
@@ -74,7 +76,7 @@ export const locked = async <T>(action: () => Promise<T>): Promise<T> => {
     unlinkSync(path);
   }
 };
-export const reserve = async (project: Project, script: Script): Promise<Task> =>
+export const reserve = async (project: Project, script: Script, openBrowser = false): Promise<Task> =>
   locked(async () => {
     if (
       tasks().some(
@@ -93,6 +95,7 @@ export const reserve = async (project: Project, script: Script): Promise<Task> =
       created: Date.now(),
       status: "pending",
       urls: [],
+      ...(openBrowser && { openBrowser: true }),
     };
     saveTask(task);
     return task;
@@ -366,6 +369,7 @@ export const browserURLs = (
   });
   if (printed.length) return [...new Set(printed)];
   const web =
+    task.script.server === true ||
     /\b(vite|next|astro|nuxt|uvicorn|gunicorn|flask|runserver|http\.server|streamlit|gradio|wrangler|webpack|serve)\b/i.test(
       task.script.command,
     );
