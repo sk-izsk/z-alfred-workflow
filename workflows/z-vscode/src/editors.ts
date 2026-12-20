@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { str } from "./env.ts";
+import { RSCODE_BUNDLE_ID, str, workflowBundleId } from "./env.ts";
 
 /** VS Code forks share one layout; Zed has its own (no Marketplace, different recents DB). */
 export type Editor = {
@@ -11,7 +11,7 @@ export type Editor = {
   /** CLI inside the app bundle, relative to `Contents/`. */
   cli: string;
   kind: "vscode" | "zed";
-  /** `~/Library/Application Support/<dataDir>` */
+  /** Data directory name under Application Support, or a dot-directory in the home folder. */
   dataDir: string;
   /** `~/.<extDir>/extensions` and the `<extDir>:extension/<id>` URL scheme. */
   extDir: string;
@@ -27,8 +27,11 @@ const fork = (id: string, title: string, app: string, bin: string, extDir: strin
   extDir,
 });
 
+export const RSCODE = fork("RSCode", "RSCode", "RSCode.app", "code", "rscode", ".rscode");
+
 export const EDITORS: Editor[] = [
   fork("Code", "Visual Studio Code", "Visual Studio Code.app", "code", "vscode"),
+  RSCODE,
   fork(
     "Code - Insiders",
     "Visual Studio Code - Insiders",
@@ -68,7 +71,13 @@ export const EDITORS: Editor[] = [
 ];
 
 /** The editor picked in the Workflow Configuration (Visual Studio Code by default). */
-export const editor = (): Editor => EDITORS.find((e) => e.id === str("editor")) ?? EDITORS[0]!;
+export const editor = (): Editor =>
+  workflowBundleId() === RSCODE_BUNDLE_ID
+    ? RSCODE
+    : (EDITORS.find((e) => e.id === str("editor")) ?? EDITORS[0]!);
+
+export const userDataPath = (e: Editor): string =>
+  join(homedir(), e.dataDir.startsWith(".") ? "" : "Library/Application Support", e.dataDir);
 
 /** `/Applications/X.app`, falling back to `~/Applications/X.app`. */
 export const appPath = (e: Editor = editor()): string => {

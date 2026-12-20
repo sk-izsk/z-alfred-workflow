@@ -40,7 +40,7 @@ URL for the selected project. Metadata reloads when you open a project or use **
   scripts. Run & Open reuses an already running task; it does not launch a duplicate server.
 - **⌘K → Open in Terminal / Open in Editor** opens the project folder in the selected apps.
 - **⌘K → Workflow Settings…** lets you choose the **Terminal application** and **Code editor**.
-  VS Code is the default editor; other apps and a custom app are supported.
+  VS Code is the default editor. The menu also offers Open in RSCode, and RSCode can be selected as the default.
 - Running commands offer **Stop / Restart**, without an extra run/restart confirmation. A running web server offers **Open in Browser** once
   its listener is available. Multiple projects and scripts can run together.
 - **Remove Project from List** removes the saved entry and leaves its files in place. Stop its

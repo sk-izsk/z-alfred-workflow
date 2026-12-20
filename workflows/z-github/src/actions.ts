@@ -16,8 +16,12 @@ export const rowMenu = async (row: Row): Promise<Json[]> => {
   const item = (title: string, op: string, args: string[] = [], confirm = false) =>
     menuItem(title, op, row, args, confirm);
   if (row.kind === "local") {
+    const apps = openWithApps();
     items.push(
-      ...openWithApps().map((app) => item(`Open in ${app}`, "local-open", [app])),
+      ...apps.map((app) => item(`Open in ${app}`, "local-open", [app])),
+      ...(!apps.some((app) => /^rscode(?:\.app)?$/i.test(app))
+        ? [item("Open in RSCode", "local-open", ["RSCode"])]
+        : []),
       item("Open in All Applications", "local-all"),
       item("Open With…", "form:openwith"),
       item(row.raw.favorite ? "Remove from Favorites" : "Add to Favorites", "favorite"),
@@ -79,6 +83,7 @@ export const rowMenu = async (row: Row): Promise<Json[]> => {
         item("Clone and Open (Default Path)", "clone-default"),
         item("Clone with Options…", "form:clone"),
         item("Clone in VS Code", "vscode-clone"),
+        item("Clone in RSCode…", "form:clone", ["RSCode"]),
         item("Download as ZIP…", "form:download"),
         item("Copy Clone Command", "copy-clone"),
       ]),

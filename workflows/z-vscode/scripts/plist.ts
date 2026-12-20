@@ -4,6 +4,7 @@ import { terminalConfiguration } from "../../../shared/terminal.ts";
  * `bun run build` turns this into workflow/info.plist (via plutil).
  */
 import pkg from "../package.json" with { type: "json" };
+import { BUNDLE_ID, RSCODE_BUNDLE_ID } from "../src/env.ts";
 
 type Obj = Record<string, unknown>;
 const objects: Obj[] = [];
@@ -18,6 +19,7 @@ const add = (uid: string, type: string, version: number, config: Obj, x: number,
 /** `modifiers`: 0 = ↩, CMD = ⌘↩ (a Script Filter item's `mods.cmd` needs its own connection). */
 const CMD = 1048576;
 const OPT = 524288;
+const CTRL = 262144;
 const link = (from: string, to: string, sourceoutputuid?: string, modifiers = 0, modifiersubtext = "") => {
   (connections[from] ??= []).push({
     destinationuid: to,
@@ -312,6 +314,7 @@ const fileScript = (uid: string, action: string, y: number) => {
 };
 link("FIND", fileScript("FINDTERM", "terminal", 1360), undefined, CMD, "Open in your terminal app");
 link("FIND", fileScript("FINDREVEAL", "reveal", 1460), undefined, OPT, "Reveal in Finder");
+link("FIND", fileScript("FINDRSCODE", "rscode", 2160), undefined, CTRL, "Open in RSCode");
 
 // ── Universal Actions: → on any file or folder in Alfred (codef results, Finder selection, search) ──
 const universal: [string, string, string][] = [
@@ -320,6 +323,7 @@ const universal: [string, string, string][] = [
   ["UAPROFILE", "Code Editor: Open with Profile…", "pick-profile"],
   ["UATERM", "Code Editor: Open in Terminal", "terminal"],
   ["UAGITHUB", "Code Editor: Open on GitHub", "github"],
+  ["UARSCODE", "Open in RSCode", "rscode"],
 ];
 universal.forEach(([uid, name, action], i) => {
   const y = 1560 + i * 100;
@@ -381,6 +385,7 @@ const file = (variable: string, label: string, description: string, mode = 0, de
 // Same ids as src/editors.ts (tests/editors.test.ts keeps the two lists in sync).
 export const EDITOR_CHOICES: [string, string][] = [
   ["Visual Studio Code", "Code"],
+  ["RSCode", "RSCode"],
   ["Visual Studio Code - Insiders", "Code - Insiders"],
   ["Cursor", "Cursor"],
   ["Windsurf", "Windsurf"],
@@ -476,12 +481,12 @@ Recent projects: <kbd>⇧</kbd><kbd>⌘</kbd><kbd>↩</kbd> open and close other
 
 Shortcuts: \`codep\` projects, \`codee\` installed extensions, \`codei\` install, \`codec\` clone, \`codef\` find files and folders, \`coden\` new window. Set a Hotkey for recent projects.
 
-Works with VS Code, Insiders, Cursor, Windsurf, Zed, VSCodium and other VS Code forks: pick yours in the Workflow's Configuration.
+Works with VS Code, RSCode, Insiders, Cursor, Windsurf, Zed, VSCodium and other VS Code forks: pick yours in the Workflow's Configuration.
 
 This workflow was built with the help of AI tools. Review it before use, and report issues on the project page.`;
 
 export const infoPlist = {
-  bundleid: "com.izsk.vscode",
+  bundleid: BUNDLE_ID,
   name: "VS Code",
   createdby: "izsk",
   description: "Recent projects, extensions and git clone for VS Code, Cursor, Zed and friends",
@@ -495,4 +500,48 @@ export const infoPlist = {
   uidata,
   userconfigurationconfig,
   variablesdontexport: [],
+};
+
+const rscodeObjects = objects.filter(({ uid }) => !/^(?:UA|FILEACTION|FINDRSCODE)/.test(String(uid)));
+const rscodeUids = new Set(rscodeObjects.map(({ uid }) => uid));
+
+export const rscodeInfo = {
+  ...infoPlist,
+  bundleid: RSCODE_BUNDLE_ID,
+  name: "RSCode",
+  description: "Recent projects, Open VSX extensions, editor profiles and git clone for RSCode",
+  readme: `## Usage
+
+Type \`rscode\` to open the menu. Try \`rscode install prettier\` to search Open VSX or
+\`rscode profile\` to open an RSCode profile. You can also find files, clone Git repositories,
+switch themes and open recent projects.
+
+Shortcuts: \`rscodep\` projects, \`rscodee\` installed extensions, \`rscodei\` install,
+\`rscodec\` clone, \`rscodef\` find files and folders, \`rscodet\` themes, \`rscoden\` new window.
+
+This workflow was built with help from AI tools.`,
+  objects: rscodeObjects.map((obj) =>
+    obj.uid === "ROOT" ? { ...obj, config: { ...(obj.config as Obj), title: "RSCode" } } : obj,
+  ),
+  connections: Object.fromEntries(
+    Object.entries(connections)
+      .filter(([uid]) => rscodeUids.has(uid))
+      .map(([uid, outgoing]) => [
+        uid,
+        outgoing.filter(({ destinationuid }) => rscodeUids.has(destinationuid)),
+      ]),
+  ),
+  uidata: Object.fromEntries(Object.entries(uidata).filter(([uid]) => rscodeUids.has(uid))),
+  userconfigurationconfig: userconfigurationconfig
+    .filter(({ variable }) => variable !== "editor")
+    .map((setting) =>
+      setting.variable.startsWith("kw_") && typeof setting.config.default === "string"
+        ? text(
+            setting.variable,
+            setting.label,
+            setting.config.default.replace(/^code/, "rscode"),
+            setting.description,
+          )
+        : setting,
+    ),
 };
