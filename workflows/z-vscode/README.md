@@ -1,6 +1,6 @@
 # VS Code for Alfred
 
-Open recent projects, manage extensions and clone repositories in **VS Code, Cursor, Windsurf,
+Open recent projects, manage extensions and clone repositories in **VS Code, RSCode, Cursor, Windsurf,
 Zed, VSCodium** and other VS Code forks, from [Alfred 6](https://www.alfredapp.com).
 Built on Alfred UI, Alfred 6's native window toolkit.
 
@@ -81,11 +81,13 @@ recent projects, opening, cloning and finding (no extensions, themes or profiles
 2. Double-click it and Alfred imports it.
 3. Type `code` in Alfred.
 
+The same source also builds a separate **RSCode.alfredworkflow**. Install both and type `rscode` for RSCode’s projects, extensions, themes, profiles and clone actions. The workflows have independent settings and keywords.
+
 ### First-time setup
 
 Open Alfred Preferences → Workflows → **VS Code** → **Configure Workflow**:
 
-- **Editor**: the editor to open projects in (Visual Studio Code by default).
+- **Editor**: the editor to open projects in (Visual Studio Code by default). RSCode is also available in the recent-project editor submenu, as an Alfred file action, and with Control+Return in `codef`.
 - **VS Code Profile**: the profile Change Theme and the extension windows use. Leave it blank to follow the
   profile of your most recently opened project.
 - **Clone Into**: the default folder for `codec`.

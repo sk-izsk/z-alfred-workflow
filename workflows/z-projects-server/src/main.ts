@@ -372,16 +372,18 @@ const menu = async (s: State, value: string): Promise<Action> => {
   }
   if (s.view.project) items.push(menuItem("Add Command…", ["add-custom", s.id]));
   if (!s.view.project) items.push(menuItem("Add Project…", ["add-project", s.id]));
+  const editorApp = str("editor_app", "Visual Studio Code");
   if (project)
     items.push(
       menuItem(`Browser for This Project… (${browser})`, ["project-browser-settings", s.id, project.id]),
       menuItem(`Open in ${str("terminal_app", "Ghostty")}`, ["terminal", s.id, project.id]),
       menuItem(
-        str("editor_app", "Visual Studio Code") === "custom"
+        editorApp === "custom"
           ? "Open in Editor"
-          : `Open in ${str("editor_app", "Visual Studio Code") === "Visual Studio Code" ? "VS Code" : str("editor_app")}`,
+          : `Open in ${editorApp === "Visual Studio Code" ? "VS Code" : editorApp}`,
         ["editor", s.id, project.id],
       ),
+      ...(editorApp !== "RSCode" ? [menuItem("Open in RSCode", ["editor-rscode", s.id, project.id])] : []),
       menuItem("Show in Finder", ["finder", s.id, project.id]),
       menuItem("Remove Project from List", ["remove-project", s.id, project.id]),
     );
@@ -601,13 +603,14 @@ const main = async (): Promise<Action | void> => {
     await openBrowser(expectedTask, chosenBrowser({ str }, projectBrowser(project.path)));
     return {};
   }
-  if (cmd === "terminal" || cmd === "finder" || cmd === "editor") {
+  if (cmd === "terminal" || cmd === "finder" || cmd === "editor" || cmd === "editor-rscode") {
     const project = s.projects.find((p) => p.id === value);
     if (!project) throw new Error("Select a project.");
     assertScope(project.path, roots());
     if (cmd === "finder") return { open: { type: "file", src: project.path } };
-    if (cmd === "editor") {
-      await openEditor({ str }, project.path);
+    if (cmd === "editor" || cmd === "editor-rscode") {
+      const settings = cmd === "editor-rscode" ? { str: () => "RSCode" } : { str };
+      await openEditor(settings, project.path);
       return {};
     }
     await openTerminal({ str }, { cwd: project.path });

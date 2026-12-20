@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { cloneRepo, defaultCloneDir, parseRepo, targetPath } from "../clone.ts";
-import { EDITORS, editor, shortName } from "../editors.ts";
+import { EDITORS, RSCODE, appPath, editor, shortName } from "../editors.ts";
 import { str, tildify, untildify } from "../env.ts";
 import { finderSelection } from "../finder.ts";
 import { ghInstalled, myRepos, searchRepos } from "../github.ts";
@@ -32,10 +32,12 @@ type Entry = {
   words?: string;
   autocomplete?: string;
   vscodeOnly?: boolean;
+  requiresSignInServices?: boolean;
 };
 
 const commands = (): Entry[] => {
   const name = shortName();
+  const canOpenInRSCode = editor().id !== RSCODE.id && existsSync(appPath(RSCODE));
   return [
     {
       title: "Search Recent Projects",
@@ -58,6 +60,17 @@ const commands = (): Entry[] => {
       action: "finder",
       words: "finder selection path code",
     },
+    ...(canOpenInRSCode
+      ? [
+          {
+            title: "Open with RSCode",
+            subtitle: "Open the selected Finder item in RSCode",
+            icon: "icons/finder.png",
+            action: "finder-rscode",
+            words: "finder selection path editor",
+          },
+        ]
+      : []),
     {
       title: "Clone Repository",
       subtitle: "Type a folder for suggestions, then paste a git URL",
@@ -111,6 +124,7 @@ const commands = (): Entry[] => {
       autocomplete: "sync ",
       words: "sync settings backup",
       vscodeOnly: true,
+      requiresSignInServices: true,
     },
     {
       title: "Command Palette",
@@ -133,8 +147,12 @@ const commands = (): Entry[] => {
       action: "agents",
       words: "agent ai chat",
       vscodeOnly: true,
+      requiresSignInServices: true,
     },
-  ].filter((e) => !(e.vscodeOnly && editor().kind === "zed")) as Entry[];
+  ].filter(
+    (e) =>
+      !(e.vscodeOnly && editor().kind === "zed") && !(e.requiresSignInServices && editor().id === RSCODE.id),
+  ) as Entry[];
 };
 
 /** Every query word must start a word in the title or the extra keywords. */
@@ -174,6 +192,20 @@ const pathItem = (input: string) => {
           ...actionItem(`Open ${input.trim()}`, `Open in ${shortName()}`, "icons/finder.png", "path", path),
           type: "file",
         },
+        ...(editor().id !== RSCODE.id && existsSync(appPath(RSCODE))
+          ? [
+              {
+                ...actionItem(
+                  "Open in RSCode",
+                  `Open ${input.trim()} in RSCode`,
+                  "icons/finder.png",
+                  "path-rscode",
+                  path,
+                ),
+                type: "file",
+              },
+            ]
+          : []),
       ]
     : [];
 };
@@ -203,6 +235,7 @@ const subItems = async (q: string) => {
     ];
   }
   if (/^sync\b/.test(lower)) {
+    if (editor().id === RSCODE.id) return [];
     const rest = lower.slice(4).trim();
     return SYNC.filter(([t]) => !rest || matches({ title: t! }, rest)).map(([t, cmd]) =>
       actionItem(t!, `Runs “${cmd}” in ${shortName()}`, "icons/sync.png", "palette", cmd!),
@@ -321,11 +354,19 @@ export const root = async ([query = ""]: string[]): Promise<void> => {
   process.stdout.write(JSON.stringify({ items: await rootItems(query) }));
 };
 
+const openFinderSelection = async (target: ReturnType<typeof editor>): Promise<string> => {
+  const paths = await finderSelection();
+  if (!paths.length) return "Nothing selected in Finder";
+  for (const path of paths) await openPathIn(target, path);
+  return "";
+};
+
 const ACTIONS: Record<string, (arg: string) => Promise<string>> = {
   "new-window": async () => (await newWindow(), ""),
   agents: async () => (await agentsWindow(), ""),
   find: async () => (await alfredSearch(`${str("kw_find", "codef")} `), ""),
   path: async (arg) => (await openPath(arg), ""),
+  "path-rscode": async (arg) => (await openPathIn(RSCODE, arg), ""),
   palette: async (arg) => (await runPaletteCommand(arg), ""),
   profile: async (arg) => {
     const [name = "Default", path] = arg.split("\t");
@@ -348,12 +389,8 @@ const ACTIONS: Record<string, (arg: string) => Promise<string>> = {
     await openPath(dest);
     return result === "exists" ? `Opened existing ${tildify(dest)}` : `Cloned into ${tildify(dest)}`;
   },
-  finder: async () => {
-    const paths = await finderSelection();
-    if (!paths.length) return "Nothing selected in Finder";
-    for (const p of paths) await openPath(p);
-    return "";
-  },
+  finder: () => openFinderSelection(editor()),
+  "finder-rscode": () => openFinderSelection(RSCODE),
 };
 
 /** Run Script after the menu: prints a line for the notification (empty = none). */

@@ -2,7 +2,7 @@ import { existsSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { type Editor, editor, product } from "./editors.ts";
+import { type Editor, editor, product, RSCODE, userDataPath } from "./editors.ts";
 import { str, tildify } from "./env.ts";
 import { run } from "./proc.ts";
 
@@ -98,11 +98,11 @@ export const toProject = (entry: Entry): Project | undefined => {
 const stateDb = (e: Editor): string => {
   const override = str("state_db");
   if (override) return override;
-  const shared = product(e).sharedDataFolderName;
+  const shared = e.id === RSCODE.id ? ".vscode-gpui-shared" : product(e).sharedDataFolderName;
   const sharedDb = shared && join(homedir(), shared, "sharedStorage", "state.vscdb");
   return sharedDb && existsSync(sharedDb)
     ? sharedDb
-    : join(homedir(), "Library/Application Support", e.dataDir, "User/globalStorage/state.vscdb");
+    : join(userDataPath(e), "User/globalStorage/state.vscdb");
 };
 
 const vscodeRecents = async (e: Editor): Promise<Project[]> => {
