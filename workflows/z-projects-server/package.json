@@ -1,6 +1,6 @@
 {
   "name": "alfred-projects-server",
-  "version": "0.5.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Your saved projects, server and script commands, terminal and editor shortcuts",
   "author": "izsk",

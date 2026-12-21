@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { EDITORS, RSCODE, cliPath, userDataPath } from "../src/editors.ts";
+import { EDITORS } from "../src/editors.ts";
 import { matches, rootItems } from "../src/commands/root.ts";
-import { EDITOR_CHOICES, rscodeInfo } from "../scripts/plist.ts";
+import { EDITOR_CHOICES } from "../scripts/plist.ts";
 
 process.env.clone_clipboard = "0"; // keep the real clipboard out of the tests
 
@@ -29,22 +29,4 @@ test("the vsc menu routes queries", async () => {
 
 test("the Workflow Configuration offers exactly the editors the code knows", () => {
   expect(EDITOR_CHOICES.map(([, id]) => id).toSorted()).toEqual(EDITORS.map((e) => e.id).toSorted());
-});
-
-test("RSCode uses its own user data and bundled launcher", () => {
-  expect(userDataPath(RSCODE)).toEndWith("/.rscode");
-  expect(cliPath(RSCODE)).toEndWith("/RSCode.app/Contents/Resources/app/bin/code");
-});
-
-test("the standalone RSCode workflow owns its keywords and only links objects it ships", () => {
-  const uids = new Set(rscodeInfo.objects.map((object) => object.uid));
-  expect(rscodeInfo.bundleid).toBe("com.izsk.rscode");
-  expect(
-    rscodeInfo.userconfigurationconfig.find((setting) => setting.variable === "kw_main")?.config.default,
-  ).toBe("rscode");
-  expect(uids.has("UARSCODE")).toBe(false);
-  for (const [from, outgoing] of Object.entries(rscodeInfo.connections)) {
-    expect(uids.has(from)).toBe(true);
-    for (const { destinationuid } of outgoing) expect(uids.has(destinationuid)).toBe(true);
-  }
 });
