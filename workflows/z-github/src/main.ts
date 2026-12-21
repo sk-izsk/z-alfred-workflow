@@ -72,14 +72,9 @@ const navigate = async (
   s.view = { ...newView(mode, repo), ...patch };
   return load(s);
 };
-const showForm = async (
-  s: Session,
-  action: string,
-  row?: Row,
-  values?: Record<string, string>,
-): Promise<Json> => {
+const showForm = async (s: Session, action: string, row?: Row): Promise<Json> => {
   s.formFromMenu = false;
-  s.form = await buildForm(action, row, values);
+  s.form = await buildForm(action, row);
   save(s);
   return formSheet(s.form);
 };
@@ -93,15 +88,7 @@ const doAction = async (s: Session, op: string, id: string, args: string[]): Pro
     save(s);
     return { popupmenu: { src: "actionsButton", menu } };
   }
-  if (op.startsWith("form:")) {
-    const form = op.slice(5);
-    return showForm(
-      s,
-      form,
-      row,
-      form === "clone" && args[0] === "RSCode" ? { application: "RSCode" } : undefined,
-    );
-  }
+  if (op.startsWith("form:")) return showForm(s, op.slice(5), row);
   if (MUTATIONS.has(op)) {
     await mutate(op, row);
     const result = await load(s, true);

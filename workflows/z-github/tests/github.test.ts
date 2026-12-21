@@ -337,8 +337,3 @@ test("My Pull Requests returns to the GitHub command menu, including a customize
     else process.env.kw_main = oldKeyword;
   }
 });
-
-test("the clone form can open the destination in RSCode", async () => {
-  const form = await buildForm("clone", undefined, { parent: root, application: "RSCode" });
-  expect(form.values.application).toBe("RSCode");
-});

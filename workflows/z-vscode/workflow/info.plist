@@ -141,35 +141,12 @@
 				<key>vitoclose</key>
 				<false/>
 			</dict>
-			<dict>
-				<key>destinationuid</key>
-				<string>FINDRSCODE</string>
-				<key>modifiers</key>
-				<integer>262144</integer>
-				<key>modifiersubtext</key>
-				<string>Open in RSCode</string>
-				<key>vitoclose</key>
-				<false/>
-			</dict>
 		</array>
 		<key>FINDREVEAL</key>
 		<array>
 			<dict>
 				<key>destinationuid</key>
 				<string>FINDREVEALNOTE</string>
-				<key>modifiers</key>
-				<integer>0</integer>
-				<key>modifiersubtext</key>
-				<string></string>
-				<key>vitoclose</key>
-				<false/>
-			</dict>
-		</array>
-		<key>FINDRSCODE</key>
-		<array>
-			<dict>
-				<key>destinationuid</key>
-				<string>FINDRSCODENOTE</string>
 				<key>modifiers</key>
 				<integer>0</integer>
 				<key>modifiersubtext</key>
@@ -565,32 +542,6 @@
 			<dict>
 				<key>destinationuid</key>
 				<string>UAPROFILERUNNOTE</string>
-				<key>modifiers</key>
-				<integer>0</integer>
-				<key>modifiersubtext</key>
-				<string></string>
-				<key>vitoclose</key>
-				<false/>
-			</dict>
-		</array>
-		<key>UARSCODE</key>
-		<array>
-			<dict>
-				<key>destinationuid</key>
-				<string>UARSCODERUN</string>
-				<key>modifiers</key>
-				<integer>0</integer>
-				<key>modifiersubtext</key>
-				<string></string>
-				<key>vitoclose</key>
-				<false/>
-			</dict>
-		</array>
-		<key>UARSCODERUN</key>
-		<array>
-			<dict>
-				<key>destinationuid</key>
-				<string>UARSCODERUNNOTE</string>
 				<key>modifiers</key>
 				<integer>0</integer>
 				<key>modifiersubtext</key>
@@ -1427,50 +1378,6 @@
 		<dict>
 			<key>config</key>
 			<dict>
-				<key>concurrently</key>
-				<false/>
-				<key>escaping</key>
-				<integer>0</integer>
-				<key>script</key>
-				<string>./bin/vsc file-action rscode "$1"</string>
-				<key>scriptargtype</key>
-				<integer>1</integer>
-				<key>scriptfile</key>
-				<string></string>
-				<key>type</key>
-				<integer>11</integer>
-			</dict>
-			<key>type</key>
-			<string>alfred.workflow.action.script</string>
-			<key>uid</key>
-			<string>FINDRSCODE</string>
-			<key>version</key>
-			<integer>2</integer>
-		</dict>
-		<dict>
-			<key>config</key>
-			<dict>
-				<key>lastpathcomponent</key>
-				<false/>
-				<key>onlyshowifquerypopulated</key>
-				<true/>
-				<key>removeextension</key>
-				<false/>
-				<key>text</key>
-				<string>{query}</string>
-				<key>title</key>
-				<string>{const:alfred_workflow_name}</string>
-			</dict>
-			<key>type</key>
-			<string>alfred.workflow.output.notification</string>
-			<key>uid</key>
-			<string>FINDRSCODENOTE</string>
-			<key>version</key>
-			<integer>1</integer>
-		</dict>
-		<dict>
-			<key>config</key>
-			<dict>
 				<key>acceptsfiles</key>
 				<true/>
 				<key>acceptsmulti</key>
@@ -1796,71 +1703,6 @@
 		<dict>
 			<key>config</key>
 			<dict>
-				<key>acceptsfiles</key>
-				<true/>
-				<key>acceptsmulti</key>
-				<integer>0</integer>
-				<key>acceptstext</key>
-				<false/>
-				<key>acceptsurls</key>
-				<false/>
-				<key>name</key>
-				<string>Open in RSCode</string>
-			</dict>
-			<key>type</key>
-			<string>alfred.workflow.trigger.universalaction</string>
-			<key>uid</key>
-			<string>UARSCODE</string>
-			<key>version</key>
-			<integer>1</integer>
-		</dict>
-		<dict>
-			<key>config</key>
-			<dict>
-				<key>concurrently</key>
-				<false/>
-				<key>escaping</key>
-				<integer>0</integer>
-				<key>script</key>
-				<string>./bin/vsc file-action rscode "$1"</string>
-				<key>scriptargtype</key>
-				<integer>1</integer>
-				<key>scriptfile</key>
-				<string></string>
-				<key>type</key>
-				<integer>11</integer>
-			</dict>
-			<key>type</key>
-			<string>alfred.workflow.action.script</string>
-			<key>uid</key>
-			<string>UARSCODERUN</string>
-			<key>version</key>
-			<integer>2</integer>
-		</dict>
-		<dict>
-			<key>config</key>
-			<dict>
-				<key>lastpathcomponent</key>
-				<false/>
-				<key>onlyshowifquerypopulated</key>
-				<true/>
-				<key>removeextension</key>
-				<false/>
-				<key>text</key>
-				<string>{query}</string>
-				<key>title</key>
-				<string>{const:alfred_workflow_name}</string>
-			</dict>
-			<key>type</key>
-			<string>alfred.workflow.output.notification</string>
-			<key>uid</key>
-			<string>UARSCODERUNNOTE</string>
-			<key>version</key>
-			<integer>1</integer>
-		</dict>
-		<dict>
-			<key>config</key>
-			<dict>
 				<key>argumenttype</key>
 				<integer>2</integer>
 				<key>keyword</key>
@@ -1942,7 +1784,7 @@ Recent projects: &lt;kbd&gt;⇧&lt;/kbd&gt;&lt;kbd&gt;⌘&lt;/kbd&gt;&lt;kbd&gt;
 
 Shortcuts: `codep` projects, `codee` installed extensions, `codei` install, `codec` clone, `codef` find files and folders, `coden` new window. Set a Hotkey for recent projects.
 
-Works with VS Code, RSCode, Insiders, Cursor, Windsurf, Zed, VSCodium and other VS Code forks: pick yours in the Workflow's Configuration.
+Works with VS Code, Insiders, Cursor, Windsurf, Zed, VSCodium and other VS Code forks: pick yours in the Workflow's Configuration.
 
 This workflow was built with the help of AI tools. Review it before use, and report issues on the project page.</string>
 	<key>uidata</key>
@@ -2016,20 +1858,6 @@ This workflow was built with the help of AI tools. Review it before use, and rep
 			<integer>760</integer>
 			<key>ypos</key>
 			<integer>1460</integer>
-		</dict>
-		<key>FINDRSCODE</key>
-		<dict>
-			<key>xpos</key>
-			<integer>540</integer>
-			<key>ypos</key>
-			<integer>2160</integer>
-		</dict>
-		<key>FINDRSCODENOTE</key>
-		<dict>
-			<key>xpos</key>
-			<integer>760</integer>
-			<key>ypos</key>
-			<integer>2160</integer>
 		</dict>
 		<key>FINDTERM</key>
 		<dict>
@@ -2269,27 +2097,6 @@ This workflow was built with the help of AI tools. Review it before use, and rep
 			<key>ypos</key>
 			<integer>1760</integer>
 		</dict>
-		<key>UARSCODE</key>
-		<dict>
-			<key>xpos</key>
-			<integer>300</integer>
-			<key>ypos</key>
-			<integer>2060</integer>
-		</dict>
-		<key>UARSCODERUN</key>
-		<dict>
-			<key>xpos</key>
-			<integer>540</integer>
-			<key>ypos</key>
-			<integer>2060</integer>
-		</dict>
-		<key>UARSCODERUNNOTE</key>
-		<dict>
-			<key>xpos</key>
-			<integer>760</integer>
-			<key>ypos</key>
-			<integer>2060</integer>
-		</dict>
 		<key>UATERM</key>
 		<dict>
 			<key>xpos</key>
@@ -2324,10 +2131,6 @@ This workflow was built with the help of AI tools. Review it before use, and rep
 					<array>
 						<string>Visual Studio Code</string>
 						<string>Code</string>
-					</array>
-					<array>
-						<string>RSCode</string>
-						<string>RSCode</string>
 					</array>
 					<array>
 						<string>Visual Studio Code - Insiders</string>
@@ -2992,7 +2795,7 @@ This workflow was built with the help of AI tools. Review it before use, and rep
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>0.2.0</string>
+	<string>0.1.4</string>
 	<key>webaddress</key>
 	<string>https://github.com/sk-izsk/z-alfred-workflow/tree/dev/workflows/z-vscode</string>
 </dict>

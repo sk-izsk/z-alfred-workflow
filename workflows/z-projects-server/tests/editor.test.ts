@@ -30,8 +30,6 @@ test("editor selection defaults to VS Code and passes paths literally to the stu
     expect(editorPlan(custom, root).args).toEqual(["-a", "/Applications/Example Editor.app", root]);
     expect(() => editorPlan({ str: () => "" }, root)).toThrow();
     expect(editorConfiguration()[0]!.config.default).toBe("Visual Studio Code");
-    expect(editorConfiguration()[0]!.config.pairs).toContainEqual(["RSCode", "RSCode"]);
-    expect(editorPlan({ str: () => "RSCode" }, root).args).toEqual(["-a", "RSCode", root]);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

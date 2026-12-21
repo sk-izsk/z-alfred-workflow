@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { type Editor, editor, userDataPath } from "./editors.ts";
+import { type Editor, editor } from "./editors.ts";
 import { readJson, str } from "./env.ts";
 import { recents } from "./projects.ts";
 
@@ -21,7 +21,7 @@ type Stored = {
   profileAssociations?: { workspaces?: Record<string, string> };
 };
 
-const userDir = (e: Editor) => join(userDataPath(e), "User");
+const userDir = (e: Editor) => join(homedir(), "Library/Application Support", e.dataDir, "User");
 const storage = (e: Editor): Stored =>
   readJson<Stored>(join(userDir(e), "globalStorage", "storage.json"), {});
 export const defaultManifest = (e: Editor = editor()) =>

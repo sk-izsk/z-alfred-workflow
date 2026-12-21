@@ -4,7 +4,6 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
 export const BUNDLE_ID = "com.izsk.vscode";
-export const RSCODE_BUNDLE_ID = "com.izsk.rscode";
 
 /** The workflow folder: the bundle lives in `<workflow>/bin/vsc.mjs`. */
 export const workflowDir = (): string => dirname(dirname(process.argv[1] ?? "."));
@@ -21,12 +20,6 @@ const readPlist = (path: string): Record<string, unknown> => {
 };
 
 let config: Record<string, string> | undefined;
-let bundleId = BUNDLE_ID;
-
-export const workflowBundleId = (): string => {
-  workflowConfig();
-  return bundleId;
-};
 
 /**
  * Run Script objects get the Workflow Configuration as env vars, Alfred UI scripts don't.
@@ -35,10 +28,8 @@ export const workflowBundleId = (): string => {
 const workflowConfig = (): Record<string, string> => {
   if (config) return config;
   const info = readPlist(join(workflowDir(), "info.plist")) as {
-    bundleid?: string;
     userconfigurationconfig?: { variable: string; config: { default?: unknown } }[];
   };
-  if (info.bundleid === RSCODE_BUNDLE_ID) bundleId = RSCODE_BUNDLE_ID;
   const defaults = Object.fromEntries(
     (info.userconfigurationconfig ?? []).map((c) => [c.variable, String(c.config.default ?? "")]),
   );
@@ -67,7 +58,7 @@ export const dataDir = (): string =>
   ensureDir(
     str(
       "alfred_workflow_data",
-      join(homedir(), "Library/Application Support/Alfred/Workflow Data", workflowBundleId()),
+      join(homedir(), "Library/Application Support/Alfred/Workflow Data", BUNDLE_ID),
     ),
   );
 
@@ -75,7 +66,7 @@ export const cacheDir = (): string =>
   ensureDir(
     str(
       "alfred_workflow_cache",
-      join(homedir(), "Library/Caches/com.runningwithcrayons.Alfred/Workflow Data", workflowBundleId()),
+      join(homedir(), "Library/Caches/com.runningwithcrayons.Alfred/Workflow Data", BUNDLE_ID),
     ),
   );
 

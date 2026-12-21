@@ -5,7 +5,6 @@ type Settings = { str: (key: string, fallback?: string) => string };
 const editors = [
   "Visual Studio Code",
   "Visual Studio Code - Insiders",
-  "RSCode",
   "Cursor",
   "Windsurf",
   "Zed",
